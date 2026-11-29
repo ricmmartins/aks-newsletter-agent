@@ -66,6 +66,35 @@ test("factual failures across batches retain their units and fetched evidence fo
   });
 });
 
+test("fabricated quotations trigger a bounded retry and never pass without valid evidence", async () => {
+  let calls = 0;
+  const report = await verifyNewsletter(content, collected, {
+    fetchEvidence,
+    callCopilot: async messages => {
+      calls++;
+      const units = JSON.parse(messages[1].content).units;
+      if (calls === 1) return JSON.stringify(supported(units).map(result => ({
+        ...result, claims: [{ claim: "invented", sourceId: "s1", quote: "A fabricated source quotation that is long enough." }],
+      })));
+      return JSON.stringify(supported(units));
+    },
+  });
+  assert.equal(calls, 3);
+  assert.equal(report.reviews.length, 2);
+
+  calls = 0;
+  await assert.rejects(verifyNewsletter(content, collected, {
+    fetchEvidence,
+    callCopilot: async messages => {
+      calls++;
+      return JSON.stringify(supported(JSON.parse(messages[1].content).units).map(result => ({
+        ...result, claims: [{ claim: "invented", sourceId: "s1", quote: "A fabricated source quotation that is long enough." }],
+      })));
+    },
+  }), /Invalid or fabricated source quotation/);
+  assert.equal(calls, 3);
+});
+
 test("fabricated quotations, missing unit coverage, duplicate units, and editorial exemptions are rejected", () => {
   const units = unitsFromMarkdown(content);
   const sources = [{ id: "s1", text: quote }];
