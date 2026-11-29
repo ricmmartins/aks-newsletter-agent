@@ -5,6 +5,7 @@ const fetch = require("node-fetch");
 const cheerio = require("cheerio");
 const { marked } = require("marked");
 const { callCopilot } = require("./copilot-client");
+const { SOURCES } = require("./config");
 
 const POLICY = "two-source-grounded-reviews-v1";
 // Existing archive text can be rebuilt, but is not retroactively certified.
@@ -59,7 +60,28 @@ function azureUpdateFeedUrl(value) {
   return `https://www.microsoft.com/releasecommunications/api/v2/azure/rss/${id}`;
 }
 
+function youtubeVideoId(value) {
+  const parsed = new URL(value);
+  if (!["www.youtube.com", "youtube.com", "youtu.be"].includes(parsed.hostname)) return null;
+  const id = parsed.hostname === "youtu.be" ? parsed.pathname.slice(1) :
+    parsed.pathname === "/watch" ? parsed.searchParams.get("v") : null;
+  if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) throw new Error(`Unsupported YouTube video URL: ${value}`);
+  return id;
+}
+
 async function fetchEvidence(value, options = {}) {
+  const requestedUrl = sourceUrl(value);
+  const videoId = options.youtubeFeedVideoId ? null : youtubeVideoId(requestedUrl);
+  if (videoId) {
+    for (const feedUrl of [SOURCES.aks_youtube.feedUrl, SOURCES.azure_youtube.feedUrl]) {
+      try {
+        return await fetchEvidence(feedUrl, { ...options, youtubeFeedVideoId: videoId });
+      } catch (error) {
+        if (error.code !== "YOUTUBE_VIDEO_NOT_IN_FEED") throw error;
+      }
+    }
+    throw new Error(`YouTube video ${videoId} was not found in the configured channel feeds; manual source review required.`);
+  }
   const request = options.fetch || fetch;
   const sleep = options.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms)));
   const timeoutMs = options.timeoutMs ?? 20000;
@@ -111,23 +133,41 @@ async function fetchEvidence(value, options = {}) {
     }
     if (type.includes("xml") || type.includes("rss")) {
       const $ = cheerio.load(body, { xmlMode: true });
-      const item = $("item").first();
-      const id = item.find("guid").first().text().trim();
-      const title = item.find("title").first().text().trim();
-      const categories = item.find("category").map((_, category) => $(category).text().trim()).get();
-      const published = item.find("pubDate").first().text().trim();
-      const description = item.find("description").first().text().trim();
-      if (!id || (azureUpdateId && id !== azureUpdateId) || !title || !categories.length || !published || !description) {
-        throw new Error(`Official Azure Updates feed is missing required evidence fields: ${url}`);
+      if (options.youtubeFeedVideoId) {
+        const entry = $("entry").filter((_, el) =>
+          $(el).find("yt\\:videoId, videoId").first().text().trim() === options.youtubeFeedVideoId
+        ).first();
+        if (!entry.length) {
+          const error = new Error(`Video not found in YouTube channel feed: ${options.youtubeFeedVideoId}`);
+          error.code = "YOUTUBE_VIDEO_NOT_IN_FEED";
+          throw error;
+        }
+        const title = entry.find("title").first().text().trim();
+        const published = entry.find("published").first().text().trim();
+        const description = entry.find("media\\:group media\\:description, description").first().text().trim();
+        if (!title || !published || !description) throw new Error(`YouTube channel feed is missing video evidence: ${options.youtubeFeedVideoId}`);
+        text = `YouTube video ID: ${options.youtubeFeedVideoId}\nTitle: ${title}\nPublished: ${published}\nDescription: ${description}`;
+      } else {
+        const item = $("item").first();
+        const id = item.find("guid").first().text().trim();
+        const title = item.find("title").first().text().trim();
+        const categories = item.find("category").map((_, category) => $(category).text().trim()).get();
+        const published = item.find("pubDate").first().text().trim();
+        const description = item.find("description").first().text().trim();
+        if (!id || (azureUpdateId && id !== azureUpdateId) || !title || !categories.length || !published || !description) {
+          throw new Error(`Official Azure Updates feed is missing required evidence fields: ${url}`);
+        }
+        text = [
+          `Official Azure Update: ${id}`,
+          `Title: ${title}`,
+          `Status: ${categories[0]}`,
+          `Published: ${published}`,
+          `Categories: ${categories.join(", ")}`,
+          `Description: ${description}`,
+        ].join("\n");
       }
-      text = [
-        `Official Azure Update: ${id}`,
-        `Title: ${title}`,
-        `Status: ${categories[0]}`,
-        `Published: ${published}`,
-        `Categories: ${categories.join(", ")}`,
-        `Description: ${description}`,
-      ].join("\n");
+    } else if (options.youtubeFeedVideoId) {
+      throw new Error(`YouTube channel feed returned an unexpected content type: ${url} (${type || "unknown"})`);
     } else if (type.includes("html")) {
       const $ = cheerio.load(body);
       const pageTitle = $("head title").first().text().trim();
