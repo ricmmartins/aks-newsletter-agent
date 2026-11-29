@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { NewsletterPolisher } = require("./polisher");
 const { verifyAndSaveReport, saveVerifiedPolish } = require("./run");
-const { assertVerified } = require("./fact-check");
+const { assertVerified, FactualReviewBlockedError } = require("./fact-check");
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "newsletter-runner-"));
@@ -70,4 +70,42 @@ test("successful verification saves the polished draft and removes its candidate
   await saveVerifiedPolish(polisher, polished, async () => ({ status: "passed" }));
   assert.equal(fs.readFileSync(polisher.draftPath, "utf8"), polished);
   assert.equal(fs.existsSync(candidatePath), false);
+});
+
+test("rejected descriptions are repaired and both factual reviews are rerun before saving", async t => {
+  const { root, polisher, content } = fixture(t);
+  const unitText = content.split("\n").find(line => /^\* \*\*\[.+\]\(https?:\/\/.+\)\*\*: /.test(line)).trim();
+  assert.ok(unitText);
+  const prefix = unitText.match(/^(\* \*\*\[[^\]]+\]\([^)]+\)\*\*):/)[1];
+  const repaired = `${prefix}: The article describes the supported update.`;
+  t.mock.method(polisher, "_callModel", async messages => {
+    assert.match(messages[1].content, /incorrect lifecycle claim/);
+    return repaired;
+  });
+  let calls = 0;
+  await saveVerifiedPolish(polisher, content, async text => {
+    calls++;
+    if (calls === 1) throw new FactualReviewBlockedError([{
+      unit: { id: "u1", text: unitText },
+      reason: "incorrect lifecycle claim",
+      sources: [{ id: "s1", text: "The article describes the supported update." }],
+    }]);
+    assert.ok(text.includes(repaired));
+    return { status: "passed", reviews: [[], []] };
+  });
+  assert.equal(calls, 2);
+  assert.ok(fs.readFileSync(polisher.draftPath, "utf8").includes(repaired));
+  assert.equal(fs.existsSync(path.join(root, "collected", "2026-10.candidate.md")), false);
+});
+
+test("unsafe repairs and non-factual errors never bypass the blocking gate", async t => {
+  const { root, polisher, content, reportPath } = fixture(t);
+  const unitText = content.split("\n").find(line => /^\* \*\*\[.+\]\(https?:\/\/.+\)\*\*: /.test(line)).trim();
+  t.mock.method(polisher, "_callModel", async () => "* **[Replacement](https://example.com/)**: Unsupported.");
+  await assert.rejects(saveVerifiedPolish(polisher, content, async () => {
+    throw new FactualReviewBlockedError([{ unit: { id: "u1", text: unitText }, reason: "unsupported", sources: [] }]);
+  }), /Unsafe factual repair/);
+  assert.equal(fs.readFileSync(polisher.draftPath, "utf8"), content);
+  assert.equal(JSON.parse(fs.readFileSync(reportPath, "utf8")).status, "pending");
+  assert.equal(fs.readFileSync(path.join(root, "collected", "2026-10.candidate.md"), "utf8"), content);
 });

@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const http = require("node:http");
 const fetch = require("node-fetch");
-const { verifyNewsletter, assertVerified, validateReview, unitsFromMarkdown, fetchEvidence: fetchSource } = require("./fact-check");
+const { verifyNewsletter, assertVerified, validateReview, unitsFromMarkdown, fetchEvidence: fetchSource, FactualReviewBlockedError } = require("./fact-check");
 
 const url = "https://learn.microsoft.com/azure/aks/node-auto-provisioning";
 const quote = "Node auto-provisioning support in AKS was announced as generally available in July 2025.";
@@ -49,6 +49,21 @@ test("unavailable evidence, unsupported claims, invalid JSON, and a failed secon
     },
   }), /Second review unavailable/);
   assert.equal(calls, 2);
+});
+
+test("factual failures across batches retain their units and fetched evidence for repair", async () => {
+  const text = Array.from({ length: 7 }, (_, index) => `* **[Item ${index}](${url})**: Claim ${index}.`).join("\n\n");
+  await assert.rejects(verifyNewsletter(text, collected, {
+    fetchEvidence,
+    callCopilot: async messages => JSON.stringify(JSON.parse(messages[1].content).units.map(unit => ({
+      id: unit.id, verdict: "unsupported", reason: "Source does not establish claim.", claims: [],
+    }))),
+  }), error => {
+    assert.ok(error instanceof FactualReviewBlockedError);
+    assert.equal(error.failures.length, 7);
+    assert.ok(error.failures.every(failure => failure.sources.some(source => source.text === quote)));
+    return true;
+  });
 });
 
 test("fabricated quotations, missing unit coverage, duplicate units, and editorial exemptions are rejected", () => {
