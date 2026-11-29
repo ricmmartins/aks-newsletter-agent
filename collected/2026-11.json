@@ -1,0 +1,648 @@
+{
+  "metadata": {
+    "year": 2026,
+    "month": 11,
+    "monthName": "November",
+    "collectedAt": "2026-11-29T03:07:36.462Z",
+    "windowStart": "2026-11-01T00:00:00.000Z",
+    "windowEnd": "2026-11-30T23:59:59.000Z",
+    "documentationUpdatesStatus": "unavailable"
+  },
+  "aks_blog": [
+    {
+      "title": "Accelerate Model Loading on AKS with DACS and Run:ai Model Streamer",
+      "url": "https://blog.aks.azure.com/2026/11/24/dacs-runai-model-loading",
+      "date": "2026-11-24T00:00:00.000Z",
+      "summary": "When you add an inference replica, replace a node, or roll out a deployment, your application can spend valuable time loading model weights before it serves its first request. Streaming those weights helps avoid a download-then-load pipeline. Reusing weights already cached in your cluster can reduce repeated reads from object storage.",
+      "source": "AKS Engineering Blog"
+    },
+    {
+      "title": "DRANET on AKS: From manual orchestration to platform integration for your distributed RDMA workloads",
+      "url": "https://blog.aks.azure.com/2026/11/18/managed-support-for-dranet",
+      "date": "2026-11-18T00:00:00.000Z",
+      "summary": "Training and serving large AI models can keep many GPUs exchanging data across servers. That data travels through network interface cards (NICs), and a faster GPU-to-network path means less time waiting for communication. Earlier this year, we published Optimizing RDMA performance for AI workloads on AKS with DRANET, which covered the self-managed approach to using DRANET and Kubernetes Dynamic Resource Allocation (DRA) for topology-aware scheduling and GPU/NIC alignment in AI training and inferencing. That approach required customers to install and operate the networking components themselves.",
+      "source": "AKS Engineering Blog"
+    },
+    {
+      "title": "Strengthening AKS security with platform-initiated upgrades",
+      "url": "https://blog.aks.azure.com/2026/11/17/platform-initiated-upgrades",
+      "date": "2026-11-17T00:00:00.000Z",
+      "summary": "Azure Kubernetes Service (AKS) is introducing platform-initiated upgrades to help keep all your clusters running AKS-supported Kubernetes versions. Starting June 1, 2027, AKS upgrades clusters that remain on unsupported versions, rolling out across them in waves.",
+      "source": "AKS Engineering Blog"
+    },
+    {
+      "title": "Flat and overlapping networks in Application Network",
+      "url": "https://blog.aks.azure.com/2026/11/09/appnet-network-names",
+      "date": "2026-11-09T00:00:00.000Z",
+      "summary": "Azure Kubernetes Application Network (AppNet), currently in preview, aims to simplify network connectivity between clusters. In this post, we explore how to connect clusters with overlapping pod address spaces.",
+      "source": "AKS Engineering Blog"
+    },
+    {
+      "title": "Build the platform, not the plumbing, on AKS",
+      "url": "https://blog.aks.azure.com/2026/11/09/build-the-platform-not-the-plumbing",
+      "date": "2026-11-09T00:00:00.000Z",
+      "summary": "Getting one app running on AKS isn't the hard part. Running a platform that works for every app is. Without one, you aren't really scaling. You're asking every team to wire up the same plumbing over and over again. A landing zone sets up Azure. A platform sets up your developers to be productive with Kubernetes supported by AKS.",
+      "source": "AKS Engineering Blog"
+    },
+    {
+      "title": "Introducing the AKS managed default domain",
+      "url": "https://blog.aks.azure.com/2026/11/05/aks-managed-default-domain",
+      "date": "2026-11-05T00:00:00.000Z",
+      "summary": "Getting an application online often takes more than deploying it. You need a domain, a DNS zone, a TLS certificate, and automation to keep the certificate and records current. That setup makes sense for a branded production endpoint, but it can slow down development, testing, demos, and proof-of-concept environments.",
+      "source": "AKS Engineering Blog"
+    },
+    {
+      "title": "What's new in AKS Automatic: migration, SLAs, and more",
+      "url": "https://blog.aks.azure.com/2026/11/02/automatic-enhancements",
+      "date": "2026-11-02T00:00:00.000Z",
+      "summary": "Azure Kubernetes Service (AKS) Automatic now gives you a path to leverage managed system node pools, expanded service level agreement (SLA) coverage, and native Terraform support. You also get more control over workload guardrails and new traffic-management options.",
+      "source": "AKS Engineering Blog"
+    }
+  ],
+  "azure_updates": [
+    {
+      "title": "Public Preview: Windows Trusted Launch",
+      "url": "https://azure.microsoft.com/en-us/updates/572591/",
+      "date": "2026-11",
+      "summary": "Teams running Windows workloads on AKS often need stronger boot-chain protection for regulated or security-sensitive environments, but Trusted Launch support has historically stopped short of Windows node pools.",
+      "suppressGeneratedDescription": false,
+      "source": "Azure Updates"
+    },
+    {
+      "title": "Public Preview: Auto scaling of ingestion limits in Azure Monitor workspace",
+      "url": "https://azure.microsoft.com/en-us/updates/578207/",
+      "date": "2026-11",
+      "summary": "Auto scaling introduces a\nper-workspace capability in Azure Monitor Workspace (AMW) to automatically\nscale ingestion limits based on observed usage patterns.",
+      "suppressGeneratedDescription": false,
+      "source": "Azure Updates"
+    },
+    {
+      "title": "Public Preview: Agent Sandbox cluster extension",
+      "url": "https://azure.microsoft.com/en-us/updates/580916/",
+      "date": "2026-11",
+      "summary": "Running AI agents that execute untrusted, model-generated code requires isolated environments for each session.",
+      "suppressGeneratedDescription": false,
+      "source": "Azure Updates"
+    },
+    {
+      "title": "Public Preview: Pod snapshot cluster extension",
+      "url": "https://azure.microsoft.com/en-us/updates/580921/",
+      "date": "2026-11",
+      "summary": "Restarting a sandboxed workload means losing in-memory state and repeating costly initialization.",
+      "suppressGeneratedDescription": false,
+      "source": "Azure Updates"
+    },
+    {
+      "title": "Public Preview: Pod Sandboxing kata-vm-isolation-v2 runtime class",
+      "url": "https://azure.microsoft.com/en-us/updates/581120/",
+      "date": "2026-11",
+      "summary": "Isolated pods should not force a tradeoff between security and startup performance.",
+      "suppressGeneratedDescription": false,
+      "source": "Azure Updates"
+    },
+    {
+      "title": "Public Preview: Confidential VMs with OS Disk Encryption support on AKS",
+      "url": "https://azure.microsoft.com/en-us/updates/581125/",
+      "date": "2026-11",
+      "summary": "Regulated customers running AKS Confidential VM node pools protect workloads in memory today, but the OS disk isn't&nbsp;encrypted at rest, so they have to&nbsp;close the data-at-rest gap outside the platform.",
+      "suppressGeneratedDescription": false,
+      "source": "Azure Updates"
+    },
+    {
+      "title": "Generally Available: Confidential VMs with Intel TDX support on AKS",
+      "url": "https://azure.microsoft.com/en-us/updates/581130/",
+      "date": "2026-11",
+      "summary": "",
+      "suppressGeneratedDescription": true,
+      "source": "Azure Updates"
+    },
+    {
+      "title": "Public Preview: Azure Firewall for Containers",
+      "url": "https://azure.microsoft.com/en-us/updates/581963/",
+      "date": "2026-11",
+      "summary": "Azure Firewall for Containers\nextends Azure Firewall protection to containerized workloads, providing a\ncentralized approach to securing network traffic for container environments.",
+      "suppressGeneratedDescription": false,
+      "source": "Azure Updates"
+    }
+  ],
+  "aks_releases": [],
+  "aks_docs_commits": [],
+  "techcommunity": [],
+  "techcommunity_search": [
+    {
+      "title": "Run models and agents on your own Kubernetes clusters: AKS at Microsoft Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/run-models-and-agents-on-your-own-kubernetes-clusters-aks-at-microsoft-ignite-20/4573912",
+      "posted": "Tue, 17 Nov 2026 00:00:00 GMT",
+      "summary": "Node auto-provisioning (NAP) creates right-sized nodes in response to pending pods, and this release brings it to more workloads. Trusted Launch, Capacity Reservation Groups, instance-level public IP addresses, OS disk type selection, and AKS Machine API integration are now GA, while Windows Server ",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "What’s New in Azure Confidential Computing — Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azureconfidentialcomputingblog/what%E2%80%99s-new-in-azure-confidential-computing-%E2%80%94-ignite-2026/4573909",
+      "posted": "Tue, 17 Nov 2026 00:00:00 GMT",
+      "summary": "Platform teams running Kubernetes on Azure already use confidential AKS worker nodes on AMD SEV-SNP to run a worker node inside a hardware-backed VM boundary. At Ignite, we are expanding confidential AKS worker nodes to Intel TDX, now generally available with Azure Container Linux and in preview wit",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Azure Container Linux (ACL): making immutable infrastructure practical at scale",
+      "url": "https://techcommunity.microsoft.com/blog/linuxandopensourceblog/azure-container-linux-acl-making-immutable-infrastructure-practical-at-scale/4571187",
+      "posted": "Tue, 10 Nov 2026 00:00:00 GMT",
+      "summary": "At Microsoft //Build 2026, we introduced Azure Container Linux (ACL) , an immutable, container-optimized OS for Azure Kubernetes Service (AKS) bringing greater consistency, reduced operational overhead, and a stronger default security posture to your nodes. Since GA, we’ve focused on helping custome",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Introducing new experiences in Kubernetes Center at Microsoft Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/introducing-new-experiences-in-kubernetes-center-at-microsoft-ignite-2026/4569688",
+      "posted": "Tue, 17 Nov 2026 02:00:00 GMT",
+      "summary": "Deploy AI models with AI Manager on AKS. Select from a catalog of supported models and deploy to a new or existing cluster with your desired SKU and deployment profile. Post-deployment, you can easily check endpoint status, test model responses, view cost by deployment/namespace, and observe inferen",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Azure Governance & Management @ Microsoft Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azuregovernanceandmanagementblog/azure-governance--management--microsoft-ignite-2026/4571751",
+      "posted": "Tue, 24 Nov 2026 18:00:00 GMT",
+      "summary": "### Kubernetes governance\n\nWe are also expanding Azure Policy capabilities for governing AKS and Azure Arc clusters and components (such as pods, containers, namespaces).\n\nNew investments in this space include:",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "What's new in Azure Monitor at Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azureobservabilityblog/whats-new-in-azure-monitor-at-ignite-2026/4573974",
+      "posted": "Thu, 19 Nov 2026 16:00:00 GMT",
+      "summary": "OpenTelemetry onboarding is now generally available for apps on Azure VMs, scale sets and AKS, and AKS control plane metrics are generally available. Monitoring Coverage gives you one place to see coverage for VMs, AKS and Arc-enabled Kubernetes and apply recommendations in batches of up to 100 reso",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Azure Arc at Microsoft Ignite 2026: Sessions, hands-on labs, and ways to connect",
+      "url": "https://techcommunity.microsoft.com/blog/azurearcblog/azure-arc-at-microsoft-ignite-2026-sessions-hands-on-labs-and-ways-to-connect/4571203",
+      "posted": "Mon, 09 Nov 2026 00:00:00 GMT",
+      "summary": "- 3:45–5:00 PM | LAB724: Govern your estate with Azure Arc and Azure Resource Manager MCP\n\n<!--THE END-->\n\n- 4:10–4:55 PM | TT1691: Audit-ready everywhere: Governance for hybrid and edge AI\n\n##### Wednesday, November 18\n\n- 9:00–9:45 AM | TT1694: Discover everything: Unified hybrid and edge AI asset ",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "What’s new in the Azure Resource Manager MCP server at Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azuregovernanceandmanagementblog/what%E2%80%99s-new-in-the-azure-resource-manager-mcp-server-at-ignite-2026/4571824",
+      "posted": "Thu, 12 Nov 2026 00:00:00 GMT",
+      "summary": "We’ve also introduced first-class cost tools so teams can bring FinOps directly into the same MCP workflow as resource operations.\n\nThe baseline cost and pricing toolset includes:\n\n- query\\_costs for core general cost analysis\n- query\\_aks\\_costs for AKS-focused cost visibility\n- get\\_retail\\_prices",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Where should LLM weights live on AKS? Three options for GPU cold starts, measured",
+      "url": "https://techcommunity.microsoft.com/blog/azuredevcommunityblog/where-should-llm-weights-live-on-aks-three-options-for-gpu-cold-starts-measured/4574887",
+      "posted": "Thu, 26 Nov 2026 06:00:00 GMT",
+      "summary": "|  |  |  |  |  |\n------\n| Model | Size | Default loader | Run:ai streamer | Speed-up |\n| Llama-3.1-8B | 14.99 GiB | 15.48 s | 3.61 s | ~4.3× |\n| GPT-OSS-120B | 60.8 GiB | 42.29 s | 12.76 s | ~3.3× |\n| Qwen3.5-122B-A10B | 232.8 GiB | 225.57 s | 37.14 s | ~6.1× |\n\nFigure 5. Model load time, default vL",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Troubleshoot with OpenTelemetry in Azure Monitor – Now Generally Available",
+      "url": "https://techcommunity.microsoft.com/blog/azureobservabilityblog/troubleshoot-with-opentelemetry-in-azure-monitor-%E2%80%93-now-generally-available/4573810",
+      "posted": "Tue, 17 Nov 2026 08:00:00 GMT",
+      "summary": "OpenTelemetry is fast becoming the industry standard for modern telemetry pipelines. Now Azure Monitor speaks it natively. With OpenTelemetry Protocol (OTLP) support generally available, you can ship logs, metrics, and traces from wherever your workloads run to analyze and act on it in one place. Di",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Announcing flex nodes for AKS (preview) in the Azure portal",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/announcing-flex-nodes-for-aks-preview-in-azure-portal/4569460",
+      "posted": "Mon, 02 Nov 2026 00:00:00 GMT",
+      "summary": "For each scenario, validate host compatibility, connectivity, and workload requirements. Workload placement can support your data residency strategy but does not by itself establish compliance.\n\n### What’s next?\n\nWe will continue refining the Azure portal experience for flex nodes in AKS, guided by ",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Designing GitHub Actions Runners on Private AKS with a Secured Azure Virtual WAN Hub",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/designing-github-actions-runners-on-private-aks-with-a-secured-azure-virtual-wan/4574649",
+      "posted": "Thu, 19 Nov 2026 07:00:00 GMT",
+      "summary": "| Area | Limitation and consequence | Official reference |\n---\n| Network-isolated AKS | Requires Kubernetes 1.30 or later and the documented CLI minimum. A currently supported regional release is still required. | Creation prerequisites |\n| Outbound mode | none is GA and does not configure or block ",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Introducing Agent Grid",
+      "url": "https://techcommunity.microsoft.com/blog/azurenetworkingblog/introducing-agent-grid/4573407",
+      "posted": "Sun, 15 Nov 2026 00:00:00 GMT",
+      "summary": "- ACI Agent Groups: A new virtualization-based isolation option for agent workloads, with serverless execution through Azure Container Instances.\n- AKS Agent Sandbox: Isolated agent execution using Kata Containers, combining virtualization-based boundaries with Kubernetes orchestration.\n- Native Kub",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Introducing the next chapter of Azure Chaos Studio",
+      "url": "https://techcommunity.microsoft.com/blog/reliability-and-resiliency-in-azure/introducing-the-next-chapter-of-azure-chaos-studio/4574151",
+      "posted": "Tue, 17 Nov 2026 21:00:00 GMT",
+      "summary": "## AKS extension: Test what happens inside your cluster\n\nFor applications running on AKS, infrastructure-level testing is only part of the picture. A cluster may replace a failed pod while users still experience dropped requests, slow responses, or lost transactions.",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Check This Out! (CTO!) Guide (November 2026)",
+      "url": "https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/check-this-out-cto-guide-november-2026/4570392",
+      "posted": "Wed, 04 Nov 2026 00:00:00 GMT",
+      "summary": "Summary: The article explains how to build a simple two-node, GPU-enabled Kubernetes cluster on Azure using kubeadm rather than a managed service. It uses an Ubuntu control-plane VM and an Azure N-series A100 GPU worker with Kubernetes v1.33, containerd, Flannel, NVIDIA Container Toolkit, and NVIDIA",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Accelerating AI Data Processing, HPC, and Agentic Workloads with Azure HDv2 Virtual Machines",
+      "url": "https://techcommunity.microsoft.com/blog/azurehighperformancecomputingblog/accelerating-ai-data-processing-hpc-and-agentic-workloads-with-azure-hdv2-virtua/4567877",
+      "posted": "Tue, 10 Nov 2026 00:00:00 GMT",
+      "summary": "HDv2’s advantages for a wide variety of customer workloads means it is important Microsoft make it as accessible as possible. As such, HDv2 will be made available at GA through a broad set of Microsoft services such as Azure Kubernetes Service, Azure Databricks, and Azure CycleCloud, as well as lead",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Azure Linux 4 is generally available",
+      "url": "https://techcommunity.microsoft.com/blog/linuxandopensourceblog/azure-linux-4-is-generally-available/4573381",
+      "posted": "Tue, 17 Nov 2026 00:00:00 GMT",
+      "summary": "Today, we're announcing the general availability of Azure Linux 4, Microsoft's own Linux distribution, purpose-built for Azure. Azure Linux is open source, with its code and tooling on GitHub, and already powers millions of cores across Azure services, including AI workloads, Azure Kubernetes Servic",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "What’s new in Azure SRE Agent at Microsoft Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/what%E2%80%99s-new-in-azure-sre-agent-at-microsoft-ignite-2026/4573607",
+      "posted": "Tue, 17 Nov 2026 00:00:00 GMT",
+      "summary": "- Azure Container Apps portal (public preview). Select Debug with Azure SRE Agent on any container app. There’s nothing to deploy, and sessions are read-only and use your own Azure identity. Read more: SRE Agent in ACA Portal\n- Azure CLI (public preview). Work with SRE Agent from the Azure CLI, in y",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Microsoft Ignite 2026: What's new in Azure, the platform purpose-built for AI",
+      "url": "https://azure.microsoft.com/en-us/blog/microsoft-ignite-2026-whats-new-in-azure-the-platform-purpose-built-for-ai",
+      "posted": "Tue, 17 Nov 2026 18:35:00 GMT",
+      "summary": "That’s what we’re bringing to Azure. New capabilities across compute, storage, and networking come together as one AI foundation, so you keep control of your models and workloads while Azure takes on the work underneath. Build AI with Microsoft Foundry in a fully managed experience and run it at sca",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Introducing Azure Catalyst agentic modernization and new AI infrastructure innovations",
+      "url": "https://azure.microsoft.com/en-us/blog/introducing-azure-catalyst-agentic-modernization-and-new-ai-infrastructure-innovations",
+      "posted": "Tue, 17 Nov 2026 18:35:00 GMT",
+      "summary": "## Build and run the next generation of AI applications\n\nMicrosoft Foundry and AKS are at the center of how you build and run AI from Foundry’s managed experience, to the deep customization of AKS across models, runtimes, performance, security, and infrastructure.",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Run Slurm on Kubernetes with Slinky",
+      "url": "https://techcommunity.microsoft.com/blog/azurehighperformancecomputingblog/ct-p/4577289",
+      "posted": "2026-11-27T00:03:39.479-08:00",
+      "summary": "Slurm is a workload manager for jobs with explicit resource requirements: a simulation needs a number of nodes, a training run needs GPUs, and a parameter sweep needs hundreds of independent tasks. It provides queues, priorities, reservations, job dependencies and scheduling policies. Slinky, a SchedMD project, brings that environment into Kubernetes. The Slurm Operator deploys and manages Slurm components as Kubernetes resources. Kubernetes places and maintains their pods; Slurm allocates the resources of its worker pods to jobs. A Slurm job is not automatically a separate Kubernetes Job or Pod. This distinction matters for resource isolation, monitoring and scaling. Slinky's container images package the Slurm daemons and clients. Its separate Slurm Bridge connects selected Kubernetes workloads to Slurm scheduling. This guide uses the operator to run a Slurm cluster inside Kubernetes; installing the bridge is not required. LoginSetUsers submit with sbatch or srun Controllerslurmctld queues and schedules jobs Shared application data belongs on storage mounted by login and worker pods. The controller has its own persistent state. Optional slurmdbd accounting writes job history to a ",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Running green hydrogen export plants with AI agents on Azure",
+      "url": "https://techcommunity.microsoft.com/blog/azurearchitectureblog/ct-p/4576731",
+      "posted": "2026-11-26T05:35:43.886-08:00",
+      "summary": "...bsp; \n     \n Layer&nbsp; \n  \n Products and standards&nbsp; \n  \n Why these&nbsp; \n    \n Plant edge&nbsp; \n  \n Azure Local with <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>, Azure IoT Operations, Azure Arc, Defender for IoT&nbsp; \n  \n The plant h...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Where should LLM weights live on AKS? Three options for GPU cold starts, measured",
+      "url": "https://techcommunity.microsoft.com/blog/azuredevcommunityblog/ct-p/4574887",
+      "posted": "2026-11-25T21:30:00.073-08:00",
+      "summary": "When you self-host an open-weight large language model (LLM) on Azure Kubernetes Service (AKS), each new replica needs two payloads before it can answer a request: the container image that holds the inference runtime, and the model weights. That wait is the cold start. On CPU services it is usually a minor nuisance; on GPU services it can decide whether autoscaling keeps up with demand, because keeping GPU nodes warm around the clock is costly. We ran a controlled experiment on AKS designed to change one variable: where the weights live and how they reach the GPU. The model, the inference engine (vLLM), the GPU (one NVIDIA A100 80 GB) and the method (scale from zero onto a fresh node) were held constant. We compared three weight-delivery methods: downloading the weights from Hugging Face Hub to local disk at start-up, streaming them from Azure Blob Storage with the Run:ai Model Streamer, and baking them into the container image. Hugging Face Hub, copied to local disk at start Inside a single container image in Azure Container Registry Three findings stand out in our test environment. First, baking the weights into the image was the slowest option on a new node, 6 minutes 37 seconds",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure Governance & Management @ Microsoft Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azuregovernanceandmanagementblog/ct-p/4571751",
+      "posted": "2026-11-24T10:27:23.182-08:00",
+      "summary": "...ubernetes governance \n We are also expanding Azure Policy capabilities for governing <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> and Azure Arc clusters and components (such as pods, containers, namespaces). \n New investments in this space i...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "New in Microsoft Marketplace: Offers published October 14-16, 2026",
+      "url": "https://techcommunity.microsoft.com/blog/marketplace-blog/ct-p/4572627",
+      "posted": "2026-11-24T06:00:00.155-08:00",
+      "summary": "...apacity \n Autotask PSA integration for Dynamics 365 Business Central \n Azure AI Strategy, Readiness &amp; Value Discovery Accelerator \n Azure Health Check Assessment \n Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) Health C...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "CetiRun: Taking AI Agents from Personal Tools to an Operable Platform on Azure",
+      "url": "https://techcommunity.microsoft.com/blog/azuredevcommunityblog/ct-p/4576068",
+      "posted": "2026-11-24T04:10:44.883-08:00",
+      "summary": "...s an open-source managed runtime for AI agents and applications on Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>). A platform team installs it in its own Azure subscription. Shared platform services support users, w...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Ignite 2026: The next era of AI starts with the infrastructure beneath it",
+      "url": "https://techcommunity.microsoft.com/blog/azurecompute/ct-p/4574943",
+      "posted": "2026-11-20T09:30:47.956-08:00",
+      "summary": "...eeting customers where their applications run. We are expanding confidential <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> worker-node options and making existing workloads easier to move with generally available migration and large OS-disk e...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure Infrastructure for Agentic AI",
+      "url": "https://techcommunity.microsoft.com/blog/azurecompute/ct-p/4574616",
+      "posted": "2026-11-19T10:29:01.166-08:00",
+      "summary": "...ay that best fits their needs. For faster time to value, Microsoft Foundry provides a fully managed agent experience, and <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> Sandboxes extend agent sandboxing to organizations that operate on K...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure Catalyst expands Webapp target coverage",
+      "url": "https://techcommunity.microsoft.com/blog/azuremigrationblog/ct-p/4574689",
+      "posted": "2026-11-19T09:04:58.159-08:00",
+      "summary": "...cross multiple Azure targets - Azure App Service Code, Azure App Service Containers, Azure App Service Managed instance, Azure Container Apps (ACA) and Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>). You can d...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Run models and agents on your own Kubernetes clusters: AKS at Microsoft Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/ct-p/4573912",
+      "posted": "2026-11-17T11:45:00.073-08:00",
+      "summary": "At Microsoft Ignite 2026 this week, we're introducing AKS AI Manager for Foundry, which lets you deploy open-weight models and Foundry hosted agents from Microsoft Foundry onto Azure Kubernetes Service (AKS) clusters you already run. Developers stay in the Foundry workflow they know, and platform teams keep their own networking, identity, policy, and GPU capacity. Alongside it, AKS is shipping updates for agent sandboxing, GPU operations, confidential computing, node lifecycle, and multi-cluster management. Here's what's new and where to start. For the wider set of Azure AI infrastructure news, including Agent Grid and Azure Cobalt 200 VMs, read the Azure AI infrastructure announcement from Ignite. Foundry models and agents on AKS clusters you govern Many organizations want the Foundry developer experience but need AI workloads to run on infrastructure their platform team already secures and pays for. AKS AI Manager for Foundry brings the two together, bringing intelligent optimization to AI workloads, GPU and VM performance, topology, and real-time capacity allocation to decide where workloads land and how the infrastructure is configured. Deploy open-weight models from Foundry to",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure Catalyst: one connected, agent-led modernization experience across apps, data, and infra",
+      "url": "https://techcommunity.microsoft.com/blog/azuremigrationblog/ct-p/4573988",
+      "posted": "2026-11-17T10:30:00.070-08:00",
+      "summary": "...valuate their readiness for modernization to PostgreSQL. \n    \n Containers \n  \n Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) or Azure Red Hat OpenShift (ARO) \n  \n Evaluate <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> and ARO as destinations for existing c...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure Linux 4 is generally available",
+      "url": "https://techcommunity.microsoft.com/blog/linuxandopensourceblog/ct-p/4573381",
+      "posted": "2026-11-17T11:48:21.922-08:00",
+      "summary": "...lready powers millions of cores across Azure services, including AI workloads, Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>), App Service and Azure Cosmos DB. With this release, every Azure customer can run the OS M...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Advancing confidential computing with Intel TDX: more performance, more resiliency",
+      "url": "https://techcommunity.microsoft.com/blog/azureconfidentialcomputingblog/ct-p/4572307",
+      "posted": "2026-11-18T08:08:58.273-08:00",
+      "summary": "...ccelerating data movement across compute, storage, and networking, enabling faster recovery from emergency events, and expanding options for containers. \n \n \n Confidential <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> nodes are now generally a... acc <SPAN class=\"lia-search-match-lithium \">aks</SPAN> confidential containers cvm msignite updates",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Announcing flex nodes for AKS (preview) in Azure portal",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/ct-p/4569460",
+      "posted": "2026-11-02T05:00:00.088-08:00",
+      "summary": "Today, we’re announcing Azure portal support for flex nodes in AKS (preview), offering an intuitive, guided experience that helps users create flex node pools and connect supported user-managed compute to their existing AKS clusters. Flex nodes for AKS lets you extend an existing cluster with worker nodes running on user-managed virtual machines or on-premises servers in other Azure regions, on-premises, or at the edge, without adding another Kubernetes control plane to manage. The new portal experience brings flex node pool creation and supported host onboarding into the familiar AKS management workflow. By guiding users through these steps and showing deployment progress, the portal makes it easier to get started with flex nodes. Flex nodes for AKS let you extend an existing AKS cluster with worker nodes in other Azure regions, on-premises data centers, or edge environments without creating another cluster. For supported onboarding paths, the portal coordinates pool creation and runs the onboarding script on the selected host. It displays deployment progress so you can follow the setup process. For supported Azure Compute, confirm that the node has joined your cluster and is Read",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Designing GitHub Actions Runners on Private AKS with a Secured Azure Virtual WAN Hub",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/ct-p/4574649",
+      "posted": "2026-11-18T21:09:10.959-08:00",
+      "summary": "Self-hosted GitHub Actions runners can execute workflows close to private deployment targets without making those targets publicly reachable. That network access also makes the runner environment part of the security boundary. A workflow can use the connectivity and credentials available to its runner, so private connectivity needs to be considered alongside outbound access, repository permissions, and workload isolation. A private Azure Kubernetes Service (AKS) cluster protects access to the Kubernetes API through private networking. It does not, by itself, restrict all traffic leaving the nodes or runner pods. In this single-region design, the AKS virtual network connects to a secured Azure Virtual WAN hub. Azure Firewall applies destination-based policies to Internet-bound connections, while authorized administrators reach the private API from a management host with the required network access. Actions Runner Controller (ARC) manages ephemeral runners as Kubernetes pods and adjusts runner capacity to the jobs assigned by GitHub Actions. A dedicated user node pool separates runner execution from the pool selected for the controller and listener. Runner-pod scaling and AKS node sc",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "What's new in Azure Monitor at Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azureobservabilityblog/ct-p/4573974",
+      "posted": "2026-11-17T12:03:25.896-08:00",
+      "summary": "...zure VMs, scale sets and <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>, and <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> control plane metrics are generally available. Monitoring Coverage gives you one place to see coverage for VMs, <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> and Arc-enabled Kubernetes and apply r...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "AI for FinOps: bringing the cost answer to where decisions are made",
+      "url": "https://techcommunity.microsoft.com/blog/finopsblog/ct-p/4571510",
+      "posted": "2026-11-17T13:15:00.106-08:00",
+      "summary": "...itHub Copilot or other coding agents to estimate deployment costs, investigate spending, analyze <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> costs, and identify optimization opportunities. ARM MCP brings together Cost Management tools and b...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "New in Microsoft Marketplace: Offers published October 11-13, 2026",
+      "url": "https://techcommunity.microsoft.com/blog/marketplace-blog/ct-p/4572626",
+      "posted": "2026-11-19T06:00:00.136-08:00",
+      "summary": "...everal countries, providing clear insights on team presence and activity.        DataModal Spider Platform for <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>: DataModal Spider Platform is a Kubernetes-based data and AI context platform for M...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Enable and manage Gateway API on Azure Portal",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/ct-p/4574567",
+      "posted": "2026-11-18T12:32:19.104-08:00",
+      "summary": "...ateway API-based ingress solutions, view Gateway and HTTPRoute resources and better understand the ingress configuration of an <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> cluster without leaving the Portal. \n A new Ingress profile for <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> \n <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> o...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Shrinking the trusted computing base for sensitive cloud workloads",
+      "url": "https://techcommunity.microsoft.com/blog/azureconfidentialcomputingblog/ct-p/4573926",
+      "posted": "2026-11-18T09:00:03.094-08:00",
+      "summary": "...apable VMs, confidential enclaves for application-scoped isolation, and support for these next-generation VMs in confidential containers on Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>). \n Next-generation C... ...nclaves for application-scoped isolation, and support for these next-generation VMs in confidential containers on Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>). acc ai <SPAN class=\"lia-search-match-lithium \">aks</SPAN> <SPAN class=\"lia-search-match-lithium \">ak</SPAN>v amd sev-snp confidential containers cvm kubernetes msignite updates",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "C-ACI: Security Practices for Healthcare and Financial Services",
+      "url": "https://techcommunity.microsoft.com/blog/azureconfidentialcomputingblog/ct-p/4573344",
+      "posted": "2026-11-18T07:52:44.976-08:00",
+      "summary": "...ontainers \n This security foundation supports two deployment paths: direct deployment through Azure Container Instances or integration with existing <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> workflows. \n For workloads already managed in <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>... acc aci ai <SPAN class=\"lia-search-match-lithium \">aks</SPAN> confidential containers kubernetes msignite",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Direct Virtualization: A New Foundation for Agentic AI in Azure",
+      "url": "https://techcommunity.microsoft.com/blog/azurecompute/ct-p/4573925",
+      "posted": "2026-11-18T06:00:00.105-08:00",
+      "summary": "...raditionally depended on nested virtualization for pod sandboxing. \n Direct virtualization enables Kubernetes services, such as <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> Pod Sandboxing, to leverage strong virtualization-based pod sandboxing while r...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "What's new with Sovereign Private Cloud at Microsoft Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azurearcblog/ct-p/4573886",
+      "posted": "2026-11-17T10:46:55.347-08:00",
+      "summary": "...heir Azure Local management control plane without redeploying infrastructure, migrating data, or interrupting running workloads. Virtual machines, <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> clusters, applications, and storage remain in p...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Matching Storage Performance to every stage of your AI Workloads on Azure",
+      "url": "https://techcommunity.microsoft.com/blog/azurehighperformancecomputingblog/ct-p/4574196",
+      "posted": "2026-11-17T16:09:58.289-08:00",
+      "summary": "...our applications need POSIX file system semantics. \n DACS on <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> can be used when repeated reads of Blob data can benefit from distributed node-local caching. Today, DACS supports Run:ai Model S...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Petabyte scale and cost flexibility for Linux workloads with Azure Files NFS",
+      "url": "https://techcommunity.microsoft.com/blog/azurestorageblog/ct-p/4573843",
+      "posted": "2026-11-17T14:48:42.388-08:00",
+      "summary": "...pplications and agents: Applications running on Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) already use Azure Files NFS as shared storage. AI applications can store and process shared datasets, while agents can use p...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Introducing the next chapter of Azure Chaos Studio",
+      "url": "https://techcommunity.microsoft.com/blog/reliability-and-resiliency-in-azure/ct-p/4574151",
+      "posted": "2026-11-17T14:01:04.553-08:00",
+      "summary": "...vailable, and the Chaos Studio extension for Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) is now in public preview. Together, they make it easier to test realistic failure scenarios and understand how those failures a...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Govern, Secure, and Operate Anywhere with Azure Arc",
+      "url": "https://techcommunity.microsoft.com/blog/azurearcblog/ct-p/4573259",
+      "posted": "2026-11-17T10:58:26.022-08:00",
+      "summary": "...hrough GitOps to <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> and Arc-enabled Kubernetes clusters across Azure, on-premises, AWS, and Google Cloud. Manage Kubernetes at scale from a single control plane, with safe upgrades and multi-cluster o...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Your Azure costs, in context: What’s new in Cost Analysis and Azure Copilot",
+      "url": "https://techcommunity.microsoft.com/blog/finopsblog/ct-p/4568824",
+      "posted": "2026-11-17T12:00:00.281-08:00",
+      "summary": "...cross cost analysis, investigation, <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> costs, budgets, commitments, and planning. \n &nbsp; \n FinOps capabilities available today \n     \n Capability \n  \n What it helps you do \n  \n Supported t...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Sovereignty at Microsoft Ignite",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/ct-p/4573780",
+      "posted": "2026-11-16T18:58:19.316-08:00",
+      "summary": "...enant onboarding and IDP setup \n  \n Tue Nov 17, 3:35-3:50 PM \n    \n BRK421: Operate a global <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> fleet across regions, edge, and sovereign clouds \n  \n Wed Nov 18, 10:15-11:00 AM \n    \n BRK489: Partner o...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Quick Attach Detach Limited Preview: Bringing faster, more resilient storage mobility",
+      "url": "https://techcommunity.microsoft.com/blog/azurecompute/ct-p/4574172",
+      "posted": "2026-11-17T11:33:08.392-08:00",
+      "summary": "Today we’re excited to share that Quick Attach Detach (QAD), a new Azure platform capability for accelerating managed disk attach and detach operations, is coming to Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) a...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Hosting your LangGraph application on Microsoft Foundry Agents",
+      "url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/ct-p/4573342",
+      "posted": "2026-11-16T20:16:42.445-08:00",
+      "summary": "...eadership, and get approval to make it available to customers. Now we need to run it in production. \n We start looking at hosting options: <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>, Azure Container Apps, Azure Functions. But agentic a...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Simplify Kubernetes operations with Upgrade Insights and GitOps with Azure Kubernetes Fleet Manager",
+      "url": "https://techcommunity.microsoft.com/blog/azurearcblog/ct-p/4569134",
+      "posted": "2026-11-17T10:45:00.695-08:00",
+      "summary": "As organizations expand their Kubernetes environments, operating clusters consistently becomes increasingly challenging. Platform teams may be responsible for hundreds or even thousands of clusters distributed across Azure, on-premises datacenters, edge locations, and other clouds. At this scale, two challenges become particularly important: keeping Kubernetes clusters safely up to date and consistently deploying applications and configuration across those clusters. We’re introducing new capabilities to help platform teams address both: Upgrade Insights for Azure Arc-enabled Kubernetes (In public preview), helps teams assess Kubernetes upgrade readiness and identify potential issues before beginning an upgrade. Flux GitOps integration with Azure Kubernetes Fleet Manager (In public preview), brings GitOps together with Fleet Manager workload placement to simplify how applications and configurations are delivered across Kubernetes fleets. Together, these capabilities help platform teams establish a more consistent approach to managing both Kubernetes infrastructure and applications across distributed environments. Kubernetes upgrades can introduce risk when applications still depend ",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Introducing Agent Grid",
+      "url": "https://techcommunity.microsoft.com/blog/azurenetworkingblog/ct-p/4573407",
+      "posted": "2026-11-17T10:42:08.280-08:00",
+      "summary": "...pan heterogeneous environments. An agent on Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) might delegate work to an agent in Azure Container Instances (ACI), with both accessing models, enterprise services, and e...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "What’s New in Azure Confidential Computing — Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azureconfidentialcomputingblog/ct-p/4573909",
+      "posted": "2026-11-17T09:05:44.455-08:00",
+      "summary": "...arge OS-disk encryption capabilities, with further progress in backup and confidential data-disk protection. \n Intel TDX support for confidential <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> worker nodes (generally available with Azure C...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Confidential AI at rack scale: Introducing Azure’s Vera Rubin NVL72 technology preview",
+      "url": "https://techcommunity.microsoft.com/blog/azureconfidentialcomputingblog/ct-p/4570354",
+      "posted": "2026-11-17T09:05:41.511-08:00",
+      "summary": "...irtual machines, confidential containers through Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) and Kata Containers with Confidential Containers (CoCo), and Microsoft Foundry. These are areas of development beyond t...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Confidential AI on AKS: Running Phi-4-mini with KAITO and Azure NCC H100 GPUs",
+      "url": "https://techcommunity.microsoft.com/blog/azurehighperformancecomputingblog/ct-p/4573943",
+      "posted": "2026-11-17T06:00:00.122-08:00",
+      "summary": "For organizations working with sensitive data, securing AI means more than encrypting storage and network traffic. During inference, applications must process prompts, model weights, intermediate calculations, and generated tokens in memory. Confidential computing addresses this data-in-use protection requirement. Azure’s NCCads_H100_v5 series combines a confidential CPU virtual machine with an NVIDIA H100 GPU. The platform extends the trusted execution environment across the confidential VM and attached GPU, enabling protected GPU offload of data, models, and computation. The Standard_NCC40ads_H100_v5 configuration provides: This makes NCC an interesting platform for private inference, GPU-accelerated analytics, and other workloads where organizations want both GPU performance and stronger isolation of sensitive computation. However, confidential hardware is only one part of the solution. The operating system, signed GPU driver, inference engine, attestation policy, and application architecture must work together. These Virtual Machines have the following features: Trusted Execution Environment (TEE) that spans confidential VM on the CPU and attached GPU, enabling secure offload o",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Announcing Azure Observability Skills Plugin at Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/ct-p/4573940",
+      "posted": "2026-11-16T17:24:42.350-08:00",
+      "summary": "...he issue. A web API may need request and dependency evidence. An <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> workload may need resource signals. A Foundry agent may need model, tool, and trace analysis. The plugin guides Copilot to retain c...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Introducing new experiences in Kubernetes Center at Microsoft Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/ct-p/4569688",
+      "posted": "2026-11-16T17:02:26.160-08:00",
+      "summary": "We are thrilled to announce new Kubernetes Center experiences designed to help you understand your Kubernetes estate and act across clusters from unified management experience. Building on the Security capabilities already available, these additions bring Multicluster update and insights, Fleet-backed Resource placement, Monitoring insights like deeper node and pod visibility, and AI Manager into Kubernetes Center. Managing Kubernetes across multiple clusters often means switching between resource views, checking upgrade prerequisites individually, and connecting monitoring signals to the workloads that need attention. Coordinating changes across clusters adds another layer of complexity, while deploying AI models introduces new infrastructure and operational requirements. Kubernetes Center brings these workflows closer together, helping you move from an estate-wide view to the relevant resources and management actions without repeatedly rebuilding context. Prepare for upgrades with Multicluster update and insights. Identify clusters that need attention before a Kubernetes version upgrade and review blocking issues. When you are ready to coordinate upgrades across clusters, integra",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Troubleshoot with OpenTelemetry in Azure Monitor – Now Generally Available",
+      "url": "https://techcommunity.microsoft.com/blog/azureobservabilityblog/ct-p/4573810",
+      "posted": "2026-11-16T17:00:00.087-08:00",
+      "summary": "...xpanding the scope to include automated onboarding for Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) and using the Azure Monitor Agent (AMA) to receive and forward OTLP. \n OTLP Support in Azure Monitor \n \n Ingest O...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure DDoS Custom Policy GA",
+      "url": "https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/ct-p/4573866",
+      "posted": "2026-11-16T13:59:46.268-08:00",
+      "summary": "...ndpoint \n  \n Individual public IP, subject to ownership and lifecycle \n    \n Azure Kubernetes Service \n  \n <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> public endpoint \n  \n Public IP or Standard Load Balancer frontend \n    \n Standard Load B...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "De Layered para Hexagonal",
+      "url": "https://techcommunity.microsoft.com/blog/desenvolvedoresbr/ct-p/4519748",
+      "posted": "2026-11-14T12:47:33.359-08:00",
+      "summary": "...rquestração  Kubernetes (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>)    Deploy  ArgoCD + Helm    Testes  JUnit 5 + Mockito + AssertJ       \n Fluxo do serviço \n    \n  \n 5. Anatomia do código atual (Layered) \n Estrutura de pacotes \n  c...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "NVIDIA BioNeMo Agent Toolkit: Bringing NVIDIA Models in Biology to Every Scientist",
+      "url": "https://techcommunity.microsoft.com/blog/microsoft-discovery-blog/ct-p/4572674",
+      "posted": "2026-11-13T14:43:03.401-08:00",
+      "summary": "...roteina/generative \n ▼ \n NVIDIA RFD4-Proteina \n GPU compute (NVIDIA hosted API or Microsoft Foundry or <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) \n Returns mmCIF structures + amino acid sequences \n │ \n ▼ \n /output/ \n ├── design_0000.cif...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "What’s new in the Azure Resource Manager MCP server at Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azuregovernanceandmanagementblog/ct-p/4571824",
+      "posted": "2026-11-13T10:30:14.532-08:00",
+      "summary": "...nalysis \n query_aks_costs for <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>-focused cost visibility \n get_retail_prices for public price lookups \n start_pricesheet_download&nbsp;and&nbsp;get_pricesheet_status&nbsp;for negotiated billing data workflows....",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "What’s new in AKS networking: Connectivity, performance, and observability",
+      "url": "https://techcommunity.microsoft.com/blog/azurenetworkingblog/ct-p/4571806",
+      "posted": "2026-11-10T11:06:23.805-08:00",
+      "summary": "As organizations scale their cloud-native applications, networking requirements continue to evolve. AI and high-performance computing workloads demand high-throughput, low-latency connectivity, applications increasingly span multiple Kubernetes clusters and enterprises need greater control over how workload traffic is routed and isolated. At the same time, platform teams need deeper network visibility that is customizable without the complexity and cost of collecting unnecessary data.At Microsoft, our focus is to simplify these AKS networking challenges, enabling customers to build and scale AI applications without having to manage increasingly complex networking infrastructure.This November, container networking in Azure is introducing four capabilities designed to help customers build, scale, and operate the next generation of applications on AKS. These advancements address three key customer scenarios:· Connect distributed applications: Simplify connectivity and service discovery across Kubernetes clusters, making it easier to build and manage distributed applications.· Enable AI and specialized workloads: Support high-performance networking for distributed AI training and HPC, ",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure Arc at Microsoft Ignite 2026: Sessions, hands-on labs, and ways to connect",
+      "url": "https://techcommunity.microsoft.com/blog/azurearcblog/ct-p/4571203",
+      "posted": "2026-11-09T08:00:00.117-08:00",
+      "summary": "...bsp; \n \n \n 10:15–11:00 AM | BRK421: Operate a global <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> fleet across regions, edge, and sovereign clouds&nbsp; \n \n \n 12:00–1:15 PM | LAB724: Govern your estate with Azure Arc and Azure Resource Manager M...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure NetApp Files: The Data Backbone for NVIDIA AI Model Training, Inference, and Microsoft Foundry",
+      "url": "https://techcommunity.microsoft.com/blog/azurestorageblog/ct-p/4571839",
+      "posted": "2026-11-11T03:12:28.619-08:00",
+      "summary": "...raining on Azure NetApp Files \n Highlights \n Business Challenge \n Solution \n Business Outcomes \n Azure NetApp Files for Containers and <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>: High-Performance Storage for AI Inference and Agentic AI \n A...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure Container Linux (ACL): making immutable infrastructure practical at scale",
+      "url": "https://techcommunity.microsoft.com/blog/linuxandopensourceblog/ct-p/4571187",
+      "posted": "2026-11-10T07:13:02.466-08:00",
+      "summary": "Where we left off… \n At Microsoft //Build 2026, we introduced Azure Container Linux (ACL)&nbsp;, an immutable, container-optimized OS for Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) bringing greater c...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Azure Local: 10 mistakes that can derail your deployment before it starts",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/ct-p/4569922",
+      "posted": "2026-11-03T10:31:59.385-08:00",
+      "summary": "...orwarders). \n Refresh existing <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> clusters after a proxy change. \n Arc gateway can't be disabled once enabled&nbsp; \n &nbsp; \n    \n 5&nbsp; \n  \n Overlapping IPs and no room to grow&nbsp; \n  \n D...",
+      "source": "TechCommunity Search"
+    }
+  ],
+  "youtube": [
+    {
+      "title": "3 Reasons to Run AKS Beyond Cloud Regions - AKS Community Calls - October Deep Dive - AKS Flex Nodes",
+      "url": "https://www.youtube.com/watch?v=dS6XoJT_Zfg",
+      "date": "2026-11-25T16:00:22+00:00",
+      "summary": "AKS Community Calls are monthly sessions with the Azure Kubernetes Service Product Team.  We cover product announcements, feature deep dives, Roadmap and live Q&A with the product team.",
+      "source": "AKS Community YouTube"
+    },
+    {
+      "title": "AKS Community Calls - October Announcements - Platform Initiated Upgrades (Azure Kubernetes Service)",
+      "url": "https://www.youtube.com/watch?v=LtRXFKXGJBQ",
+      "date": "2026-11-24T12:00:07+00:00",
+      "summary": "AKS Community Calls are monthly sessions with the Azure Kubernetes Service Product Team.  We cover product announcements, feature deep dives, Roadmap and live Q&A with the product team.",
+      "source": "AKS Community YouTube"
+    },
+    {
+      "title": "When AI Agents Lose Compute...",
+      "url": "https://www.youtube.com/watch?v=5FZxORB9pVA",
+      "date": "2026-11-23T16:00:30+00:00",
+      "summary": "What happens to an AI agent's work when the underlying compute goes away?  At KubeCon North America 2026 in Salt Lake City, Microsoft announced the open sourcing of two major projects designed to bring determinism, durability, and portability to...",
+      "source": "AKS Community YouTube"
+    },
+    {
+      "title": "AKS Community Calls - November 2026",
+      "url": "https://www.youtube.com/watch?v=7KHCWikJU7E",
+      "date": "2026-11-19T05:07:10+00:00",
+      "summary": "Join our monthly community calls at:",
+      "source": "AKS Community YouTube"
+    },
+    {
+      "title": "Agentic AI: Assembled in the Open - Microsoft Keynote at KubeCon North America 2026 (Salt Lake City)",
+      "url": "https://www.youtube.com/watch?v=lLZvpbgf46M",
+      "date": "2026-11-17T16:05:24+00:00",
+      "summary": "What happens to an AI agent's work when the underlying compute goes away?  At KubeCon North America 2026 in Salt Lake City, Microsoft announced the open sourcing of two major projects designed to bring determinism, durability, and portability to...",
+      "source": "AKS Community YouTube"
+    }
+  ],
+  "roadmap_url": "https://github.com/orgs/Azure/projects/685/views/1",
+  "releases_url": "https://github.com/Azure/AKS/releases/"
+}

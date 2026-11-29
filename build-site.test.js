@@ -129,8 +129,17 @@ test("edition menu follows section clicks, direct links, and manual scrolling", 
           await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
           await page.waitForFunction(id => document.querySelector(".toc-list a.active")?.dataset.section === id, {}, ids[0]);
           await page.evaluate(id => {
+            const headings = [...document.querySelectorAll(".toc-list a")].map(link =>
+              document.getElementById(link.dataset.section).closest("h2")
+            );
             const heading = document.getElementById(id).closest("h2");
-            window.scrollTo({ top: window.scrollY + heading.getBoundingClientRect().top + 200, behavior: "instant" });
+            const nextHeading = headings[headings.indexOf(heading) + 1];
+            const start = window.scrollY + heading.getBoundingClientRect().top;
+            const end = nextHeading
+              ? window.scrollY + nextHeading.getBoundingClientRect().top
+              : document.documentElement.scrollHeight;
+            const boundary = Math.max(32, innerHeight * 0.1);
+            window.scrollTo({ top: start + Math.min(200, (end - start) / 2) - boundary, behavior: "instant" });
           }, target);
           await page.waitForFunction(id => document.querySelector(".toc-list a.active")?.dataset.section === id, {}, target);
         }
