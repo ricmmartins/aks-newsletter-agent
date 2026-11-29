@@ -98,6 +98,25 @@ test("rejected descriptions are repaired and both factual reviews are rerun befo
   assert.equal(fs.existsSync(path.join(root, "collected", "2026-10.candidate.md")), false);
 });
 
+test("rejected closing prose is repaired without changing links and rechecked", async t => {
+  const { polisher, content } = fixture(t);
+  const candidate = `${content}\n\n## Closing Thoughts\n\nThe edition covers unsupported topics.\n`;
+  const unitText = "The edition covers unsupported topics.";
+  t.mock.method(polisher, "_callModel", async messages => {
+    assert.match(messages[1].content, /unsupported topics/);
+    return "The edition covers supported topics.";
+  });
+  let calls = 0;
+  await saveVerifiedPolish(polisher, candidate, async text => {
+    if (++calls === 1) throw new FactualReviewBlockedError([{
+      unit: { id: "u48", text: unitText }, reason: "unsupported topics", sources: [],
+    }]);
+    assert.ok(text.includes("The edition covers supported topics."));
+    return { status: "passed", reviews: [[], []] };
+  });
+  assert.equal(calls, 2);
+});
+
 test("unsafe repairs and non-factual errors never bypass the blocking gate", async t => {
   const { root, polisher, content, reportPath } = fixture(t);
   const unitText = content.split("\n").find(line => /^\* \*\*\[.+\]\(https?:\/\/.+\)\*\*: /.test(line)).trim();
@@ -108,4 +127,16 @@ test("unsafe repairs and non-factual errors never bypass the blocking gate", asy
   assert.equal(fs.readFileSync(polisher.draftPath, "utf8"), content);
   assert.equal(JSON.parse(fs.readFileSync(reportPath, "utf8")).status, "pending");
   assert.equal(fs.readFileSync(path.join(root, "collected", "2026-10.candidate.md"), "utf8"), content);
+});
+
+test("summary repairs cannot inject new Markdown content", async t => {
+  const { polisher, content } = fixture(t);
+  const candidate = `${content}\n\n## Closing Thoughts\n\nUnsupported summary.\n`;
+  t.mock.method(polisher, "_callModel", async () => "Supported summary.\n\n## Injected heading");
+  await assert.rejects(saveVerifiedPolish(polisher, candidate, async () => {
+    throw new FactualReviewBlockedError([{
+      unit: { id: "u48", text: "Unsupported summary." }, reason: "unsupported", sources: [],
+    }]);
+  }), /Unsafe factual repair/);
+  assert.equal(fs.readFileSync(polisher.draftPath, "utf8"), content);
 });
