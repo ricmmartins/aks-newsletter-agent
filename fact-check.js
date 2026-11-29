@@ -28,6 +28,14 @@ const SOURCE_HOSTS = new Set([
 const hash = text => createHash("sha256").update(text.replace(/\r\n/g, "\n")).digest("hex");
 const normalize = text => text.replace(/\s+/g, " ").trim();
 
+class FactualReviewBlockedError extends Error {
+  constructor(failures) {
+    super(`Factual review blocked ${failures.map(failure => `${failure.unit.id}: ${failure.reason}`).join("; ")}`);
+    this.name = "FactualReviewBlockedError";
+    this.failures = failures;
+  }
+}
+
 function sourceUrl(value) {
   const url = new URL(value.replace(/&amp;/g, "&"));
   for (const key of ["utm_source", "utm_medium", "utm_campaign"]) url.searchParams.delete(key);
@@ -185,11 +193,12 @@ function validateReview(review, units, sources) {
     const results = review.filter(result => result.id === unit.id);
     if (results.length !== 1) throw new Error(`Missing or duplicate factual review: ${unit.id}`);
     const result = results[0];
-    if (result.verdict !== "supported" && result.verdict !== "editorial") {
-      throw new Error(`Factual review blocked ${unit.id}: ${result.reason || result.verdict || "missing verdict"}`);
-    }
-    if (typeof result.reason !== "string" || !result.reason.trim() || !Array.isArray(result.claims)) {
+    if (!["supported", "editorial", "unsupported", "uncertain"].includes(result.verdict) ||
+        typeof result.reason !== "string" || !result.reason.trim() || !Array.isArray(result.claims)) {
       throw new Error(`Incomplete factual review: ${unit.id}`);
+    }
+    if (result.verdict !== "supported" && result.verdict !== "editorial") {
+      throw new FactualReviewBlockedError([{ unit, reason: result.reason }]);
     }
     if (result.verdict === "editorial") {
       const prose = unit.text.replace(/^#{1,6}\s+[^\w\n]*(?:General Availability Announcements|Preview Feature Announcements|Behavioral Changes|Documentation Updates|Community Blogs|Releases & Roadmap|Watch & Learn|Closing Thoughts)\s*$/gm, "");
@@ -235,6 +244,7 @@ async function verifyNewsletter(content, collected, options = {}) {
   ]) {
     // Each pass sees original sources and content, never the other pass's conclusions.
     const pass = [];
+    const failures = [];
     for (let offset = 0; offset < units.length; offset += 6) {
       const batch = units.slice(offset, offset + 6);
       const relatedUrls = new Set((collected.aks_releases || []).map(item => item.url).filter(Boolean).map(sourceUrl));
@@ -269,9 +279,21 @@ Explicit statements in fetched official source titles and publication metadata a
       let review;
       try { review = JSON.parse(response); }
       catch (error) { throw new Error("Factual reviewer returned invalid JSON; verification blocked.", { cause: error }); }
-      validateReview(review, batch, evidence);
+      if (!Array.isArray(review) || review.length !== batch.length ||
+          batch.some(unit => review.filter(result => result.id === unit.id).length !== 1)) {
+        throw new Error("Factual review omitted or duplicated content units.");
+      }
+      for (const unit of batch) {
+        try {
+          validateReview(review.filter(result => result.id === unit.id), [unit], evidence);
+        } catch (error) {
+          if (!(error instanceof FactualReviewBlockedError)) throw error;
+          failures.push({ ...error.failures[0], sources: evidence });
+        }
+      }
       pass.push(...review);
     }
+    if (failures.length) throw new FactualReviewBlockedError(failures);
     reviews.push(pass);
   }
   return {
@@ -316,4 +338,4 @@ function assertVerified(content, slug, root = __dirname) {
   for (const review of report.reviews) validateReview(review, unitsFromMarkdown(content), report.sources);
 }
 
-module.exports = { verifyNewsletter, assertVerified, unitsFromMarkdown, validateReview, fetchEvidence };
+module.exports = { verifyNewsletter, assertVerified, unitsFromMarkdown, validateReview, fetchEvidence, FactualReviewBlockedError };
