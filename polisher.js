@@ -185,7 +185,7 @@ Return ONLY the polished section content in Markdown. No commentary.`;
       },
       "Behavioral Changes": () => {
         const items = [...(collectedData?.behavioral_changes || []), ...(collectedData?.announcements || [])];
-        return items.map((i) => `- ${i.title}: ${(i.summary || "").slice(0, 300)}`).join("\n");
+        return items.map((i) => `- ${i.title}: ${i.documentationNotice || i.operationalNotice ? i.summary : (i.summary || "").slice(0, 300)}${i.comparisonContext ? ` | ${i.comparisonContext}` : ""}`).join("\n");
       },
       "Community Blogs": (section) => {
         const blogs = [
@@ -284,7 +284,7 @@ Return ONLY the polished section content in Markdown. No commentary.`;
     if (data.behavioral_changes?.length) {
       sections.push("\n### Behavioral Changes");
       for (const item of data.behavioral_changes) {
-        sections.push(`- ${item.title}: ${(item.summary || "").slice(0, 400)} | URL: ${item.url || ""}`);
+        sections.push(`- ${item.title}: ${item.documentationNotice || item.operationalNotice ? item.summary : (item.summary || "").slice(0, 400)}${item.comparisonContext ? ` | ${item.comparisonContext}` : ""} | URL: ${item.url || ""}`);
       }
     }
 

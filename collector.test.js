@@ -5,17 +5,186 @@ const path = require("node:path");
 const { ContentCollector } = require("./collector");
 const { NewsletterGenerator } = require("./generator");
 const { NewsletterPolisher } = require("./polisher");
+const {
+  collectLearnDocumentation, collectDocumentationHistory, documentationUrls,
+  documentationPage, digestCandidates,
+} = require("./learn-docs");
 
-test("AKS documentation collection skips the unavailable source and records its status", () => {
+function learnPage(title, updatedAt, notice = "") {
+  return `<html><head><meta name="updated_at" content="${updatedAt}">
+    <meta name="ms.date" content="2026-11-18">
+    <meta name="description" content="An official description."></head>
+    <body><main><div class="content"><h1>${title}</h1><p>${notice}</p></div></main></body></html>`;
+}
+
+test("Learn documentation collection deduplicates AKS pages and ignores external services", async () => {
+  const toc = { items: [
+    { href: "agent-sandbox-cluster-extension#intro" },
+    { href: "/azure/aks/agent-sandbox-cluster-extension?view=current" },
+    { href: "../aks-hybrid-edge/overview" },
+    { href: "https://example.com/azure/aks/article" },
+    { href: "older" },
+  ] };
+  assert.equal(documentationUrls(toc).length, 2);
   const collector = new ContentCollector(2026, 11);
-  collector._safeFetch = async () => {
-    assert.fail("Unavailable documentation source must not be requested");
+  const result = await collectLearnDocumentation(async url => ({
+    json: async () => toc,
+    text: async () => learnPage("Official title", url.endsWith("/older") ? "2026-10-25" : "2026-11-23"),
+  }), date => collector._isWithinWindow(date));
+  assert.equal(result.updates.length, 1);
+  assert.match(result.updates[0].commitContext, /not a feature announcement/);
+  assert.equal(result.coverage.status, "available");
+  assert.equal(result.snapshot.pages.length, 2);
+  assert.deepEqual(result.behavioral, []);
+});
+
+test("Learn collection records partial coverage and fails when its index is unavailable", async () => {
+  const result = await collectLearnDocumentation(async url => url.endsWith("toc.json") ? {
+    json: async () => ({ items: [{ href: "missing" }, { href: "invalid" }] }),
+  } : url.endsWith("/missing") ? null : { text: async () => "<html>No metadata</html>" }, () => true);
+  assert.equal(result.coverage.status, "partial");
+  assert.equal(result.coverage.failures.length, 2);
+  await assert.rejects(collectLearnDocumentation(async () => null, () => true), /index is unavailable/);
+});
+
+test("documentation notices require a previous page observation and retain effective dates", async () => {
+  const url = "https://learn.microsoft.com/en-us/azure/aks/operational";
+  const notice = "Starting June 1, 2027, AKS automatically upgrades clusters on unsupported versions.";
+  const request = async requestedUrl => requestedUrl.endsWith("toc.json")
+    ? { json: async () => ({ items: [{ href: "operational" }] }) }
+    : { text: async () => learnPage("Operational requirements", "2026-11-23", notice) };
+  const baseline = await collectLearnDocumentation(request, () => true);
+  assert.equal(baseline.behavioral.length, 0);
+  const changed = await collectLearnDocumentation(request, () => true, { pages: [{ url, notices: [] }] });
+  assert.equal(changed.behavioral.length, 1);
+  assert.match(changed.behavioral[0].summary, /June 1, 2027/);
+  assert.match(changed.behavioral[0].comparisonContext, /do not infer that the behavior began this month/);
+  const unchanged = await collectLearnDocumentation(request, () => true, baseline.snapshot);
+  assert.equal(unchanged.behavioral.length, 0);
+});
+
+test("collector persists documentation snapshots without requesting GitHub", async t => {
+  const os = require("node:os");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aks-docs-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const collector = new ContentCollector(2026, 11, dir);
+  collector._safeFetch = async url => {
+    if (url === "https://pixelrobots.co.uk/category/weekly-docs-updates/") {
+      return { text: async () => '<h2><a href="/2026/10/azure-container-services-docs-weekly-update-2026-10-18-to-2026-10-25/">Older digest</a></h2>' };
+    }
+    assert.ok(url.startsWith("https://learn.microsoft.com/en-us/azure/aks/"));
+    return {
+      json: async () => ({ items: [{ href: "sandbox" }] }),
+      text: async () => learnPage("Sandbox", "2026-11-23"),
+    };
   };
+  await collector.collectAKSDocumentation();
+  assert.equal(collector.collected.metadata.documentationUpdatesStatus, "available");
+  assert.equal(collector.collected.aks_docs_commits.length, 1);
+  assert.equal(fs.existsSync(path.join(dir, "2026-11.docs-snapshot.json")), true);
+});
 
-  collector.reportAKSDocChangesUnavailable();
+test("complete Learn page listings retain update dates without implying feature launches", () => {
+  const generator = new NewsletterGenerator(2026, 11);
+  generator.data = {
+    metadata: { documentationUpdatesStatus: "partial" },
+    aks_docs_commits: Array.from({ length: 60 }, (_, index) => ({
+      title: `Page ${index}`, url: `https://learn.microsoft.com/en-us/azure/aks/page-${index}`,
+      date: "2026-11-23T23:09:00Z", source: "Microsoft Learn",
+      summaryIsMetadata: true, summary: "A metadata description.",
+    })),
+  };
+  const section = generator.generateDocumentationUpdates();
+  assert.equal((section.match(/Published Learn page last updated on November 23, 2026/g) || []).length, 60);
+  assert.match(section, /partial documentation coverage/);
+  assert.doesNotMatch(section, /\[NEEDS DESCRIPTION\]|generally available|new capability/);
+});
 
-  assert.equal(collector.collected.metadata.documentationUpdatesStatus, "unavailable");
-  assert.deepEqual(collector.collected.aks_docs_commits, []);
+test("public digest discovery filters dates and services and never makes its summary authoritative", () => {
+  const block = (url, date) => `<table><tr><td><h3><a href="${url}">Candidate</a></h3></td></tr>
+    <tr><td>Detected: ${date} 00:15 UTC</td></tr>
+    <tr><td><p>Summary</p><p>A potentially inaccurate AI summary.</p></td></tr></table>`;
+  const candidates = digestCandidates(
+    block("https://learn.microsoft.com/azure/aks/sandbox?x=1", "2026-11-21") +
+    block("https://learn.microsoft.com/en-us/azure/aks/older", "2026-10-31") +
+    block("https://learn.microsoft.com/en-us/azure/aks/future", "2026-12-01") +
+    block("https://learn.microsoft.com/en-us/azure/storage/blob", "2026-11-21"),
+    "https://pixelrobots.co.uk/digest",
+    new Date("2026-11-01"), new Date("2026-11-30T23:59:59Z")
+  );
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].url, "https://learn.microsoft.com/en-us/azure/aks/sandbox");
+  assert.match(candidates[0].evidenceRole, /discovery only/);
+});
+
+test("documentation history uses only pre-month public captures and retains actual content differences", async () => {
+  const url = "https://learn.microsoft.com/en-us/azure/aks/sandbox";
+  const snapshot = { pages: [documentationPage(url, learnPage("Sandbox", "2026-11-23",
+    "The current configuration requires network isolation for this deployment."))] };
+  const archive = `<h2><a href="/2026/11/azure-container-services-docs-weekly-update-2026-11-15-to-2026-11-22/">Digest</a></h2>
+    <h2><a href="/2026/10/azure-container-services-docs-weekly-update-2026-10-18-to-2026-10-25/">Older</a></h2>`;
+  const digest = `<table><tr><td><h3><a href="${url}">Sandbox</a></h3></td></tr>
+    <tr><td>Detected: 2026-11-21 00:15 UTC</td></tr><tr><td><p>Summary</p><p>New feature!</p></td></tr></table>`;
+  const requests = [];
+  let captured = "20261025120000";
+  const request = async requested => {
+    requests.push(requested);
+    if (requested.includes("/category/")) return { text: async () => archive };
+    if (requested.includes("weekly-update")) return { text: async () => digest };
+    if (requested.startsWith("https://archive.org/")) return {
+      json: async () => ({ archived_snapshots: { closest: { available: true, timestamp: captured, url: "https://untrusted.invalid/" } } }),
+    };
+    assert.equal(requested, `https://web.archive.org/web/${captured}id_/${url}`);
+    return { text: async () => learnPage("Sandbox", "2026-10-20", "The prior configuration uses a different network setting.") };
+  };
+  const history = await collectDocumentationHistory(request, new Date("2026-11-01"), new Date("2026-11-30"), snapshot);
+  assert.equal(history.comparisons.length, 1);
+  assert.equal(history.comparisons[0].status, "changed");
+  assert.match(history.comparisons[0].added.join(" "), /requires network isolation/);
+  assert.match(history.comparisons[0].removed.join(" "), /different network setting/);
+  assert.match(history.comparisons[0].interpretation, /not proof of a new feature/);
+  assert.ok(requests.every(requested => !requested.includes("untrusted.invalid")));
+
+  captured = "20261107120000";
+  requests.length = 0;
+  const late = await collectDocumentationHistory(request, new Date("2026-11-01"), new Date("2026-11-30"), snapshot);
+  assert.equal(late.comparisons.length, 0);
+  assert.match(late.unavailable[0].reason, /after the month began/);
+  assert.ok(requests.every(requested => !requested.startsWith("https://web.archive.org/")));
+});
+
+test("stored full-content snapshots distinguish metadata changes from article changes", async () => {
+  const url = "https://learn.microsoft.com/en-us/azure/aks/sandbox";
+  const text = "Existing guidance remains unchanged across documentation publication dates.";
+  const oldPage = documentationPage(url, learnPage("Sandbox", "2026-10-20", text));
+  const current = documentationPage(url, learnPage("Sandbox", "2026-11-23", text));
+  const request = async () => ({ text: async () =>
+    '<h2><a href="/2026/10/azure-container-services-docs-weekly-update-2026-10-18-to-2026-10-25/">Older</a></h2>' });
+  const history = await collectDocumentationHistory(request, new Date("2026-11-01"), new Date("2026-11-30"),
+    { pages: [current] }, { observedAt: "2026-10-31", pages: [oldPage] });
+  assert.equal(history.comparisons[0].status, "unchanged");
+  assert.deepEqual(history.comparisons[0].added, []);
+  assert.deepEqual(history.comparisons[0].removed, []);
+});
+
+test("dated engineering notices are independent of release collection and retain future dates", async () => {
+  const collector = new ContentCollector(2026, 11);
+  collector.collected.aks_blog = [{
+    title: "Platform-initiated upgrades", url: "https://blog.aks.azure.com/2026/11/17/upgrades",
+    date: "2026-11-17",
+  }];
+  collector._safeFetch = async () => ({
+    text: async () => `<article><div class="markdown"><p>
+      Starting June 1, 2027, AKS upgrades clusters that remain on unsupported versions.
+    </p><p>This is an existing capability without a dated change.</p></div></article>`,
+  });
+  await collector.collectOperationalNotices();
+  assert.equal(collector.collected.behavioral_changes.length, 1);
+  assert.match(collector.collected.behavioral_changes[0].summary, /June 1, 2027/);
+  assert.match(collector.collected.behavioral_changes[0].comparisonContext, /may repeat an earlier announcement/);
+  const generator = new NewsletterGenerator(2026, 11);
+  generator.data = collector.collected;
+  assert.match(generator.generateBehavioralChanges(), /may describe future changes/);
 });
 
 test("documentation section reports unavailable tracking instead of claiming no updates", () => {

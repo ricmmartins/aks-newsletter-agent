@@ -150,6 +150,9 @@ class NewsletterGenerator {
   generateDocumentationUpdates() {
     const lines = [`## ${SECTION_HEADERS.documentation_updates}\n`];
     const docs = this.data.aks_docs_commits || [];
+    if (this.data.metadata?.documentationUpdatesStatus === "partial") {
+      lines.push("The collector reports partial documentation coverage; some indexed Learn pages could not be checked.\n");
+    }
 
     if (!docs.length) {
       if (this.data.metadata?.documentationUpdatesStatus === "unavailable") {
@@ -158,8 +161,23 @@ class NewsletterGenerator {
         lines.push("No documentation updates are listed in this section.\n");
       }
     } else {
+      if (this.data.metadata?.documentationCoverage) {
+        lines.push("This section lists pages by their Learn update dates, without classifying technical changes versus editorial edits.\n");
+      }
       docs.forEach((item) => {
-        lines.push(this._formatEntry(item));
+        if (item.source === "Microsoft Learn") {
+          const date = new Date(item.date);
+          if (!Number.isFinite(date.getTime())) throw new Error(`Invalid Learn update date: ${item.url}`);
+          const label = date.toLocaleDateString("en-US", {
+            year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+          });
+          lines.push(this._formatEntry({
+            ...item, summary: `Published Learn page last updated on ${label}.`,
+            summaryIsMetadata: false,
+          }));
+        } else {
+          lines.push(this._formatEntry(item));
+        }
         lines.push(""); // blank line between entries for readability
       });
     }
@@ -210,6 +228,9 @@ class NewsletterGenerator {
     const allChanges = [...behavioral, ...announcements];
 
     if (allChanges.length) {
+      if (allChanges.some(item => item.operationalNotice || item.documentationNotice)) {
+        lines.push("Operational notices below may describe future changes or repeat earlier announcements; use their stated effective dates.\n");
+      }
       allChanges.forEach((item) => {
         lines.push(this._formatEntry(item));
         lines.push("");
