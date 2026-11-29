@@ -315,6 +315,32 @@ test("evidence redirects enforce the allowlist on each hop", async () => {
   assert.equal(calls, 1);
 });
 
+test("YouTube evidence is fetched from the configured channel feed and matched by video ID", async () => {
+  const { SOURCES } = require("./config");
+  const videoUrl = "https://www.youtube.com/watch?v=dS6XoJT_Zfg";
+  const empty = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"></feed>';
+  const atom = `<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">
+    <entry><yt:videoId>dS6XoJT_Zfg</yt:videoId><title>AKS community update</title>
+    <published>2026-11-25T16:00:22+00:00</published>
+    <media:group><media:description>${"The AKS product team discusses platform updates. ".repeat(3)}</media:description></media:group></entry>
+    </feed>`;
+  const requests = [];
+  const evidence = await fetchSource(videoUrl, {
+    fetch: async requestedUrl => {
+      requests.push(requestedUrl);
+      return { ok: true, status: 200, headers: { get: () => "application/atom+xml" }, text: async () => requests.length === 1 ? empty : atom };
+    },
+  });
+  assert.deepEqual(requests, [SOURCES.aks_youtube.feedUrl, SOURCES.azure_youtube.feedUrl]);
+  assert.equal(evidence.url, SOURCES.azure_youtube.feedUrl);
+  assert.match(evidence.text, /YouTube video ID: dS6XoJT_Zfg/);
+  assert.match(evidence.text, /Published: 2026-11-25/);
+  assert.match(evidence.text, /The AKS product team discusses platform updates/);
+  await assert.rejects(fetchSource(videoUrl, {
+    fetch: async () => ({ ok: true, status: 200, headers: { get: () => "text/xml" }, text: async () => empty }),
+  }), /not found in the configured channel feeds/);
+});
+
 test("Azure Update links resolve to official RSS evidence with lifecycle and publication metadata", async () => {
   const requested = [];
   const rss = `<?xml version="1.0"?>
