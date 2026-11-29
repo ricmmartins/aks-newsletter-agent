@@ -172,7 +172,7 @@ class NewsletterGenerator {
             year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
           });
           lines.push(this._formatEntry({
-            ...item, summary: `Published Learn page last updated on ${label}.`,
+            ...item, summary: `Learn page metadata (updated_at): ${label}.`,
             summaryIsMetadata: false,
           }));
         } else {

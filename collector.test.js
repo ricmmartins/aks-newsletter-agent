@@ -107,7 +107,8 @@ test("complete Learn page listings retain update dates without implying feature 
     })),
   };
   const section = generator.generateDocumentationUpdates();
-  assert.equal((section.match(/Published Learn page last updated on November 23, 2026/g) || []).length, 60);
+  assert.equal((section.match(/Learn page metadata \(updated_at\): November 23, 2026/g) || []).length, 60);
+  assert.doesNotMatch(section, /last updated on/);
   assert.match(section, /partial documentation coverage/);
   assert.doesNotMatch(section, /\[NEEDS DESCRIPTION\]|generally available|new capability/);
 });
