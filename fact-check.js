@@ -38,9 +38,10 @@ class FactualReviewBlockedError extends Error {
 }
 
 class FactualReviewInvalidError extends Error {
-  constructor(message) {
+  constructor(message, detail = null) {
     super(message);
     this.name = "FactualReviewInvalidError";
+    this.detail = detail;
   }
 }
 
@@ -260,7 +261,15 @@ function validateReview(review, units, sources) {
       if (typeof claim.claim !== "string" || !claim.claim.trim() || !source ||
           typeof claim.quote !== "string" || normalize(claim.quote).length < 20 ||
           !normalize(source.text).includes(normalize(claim.quote))) {
-        throw new FactualReviewInvalidError(`Invalid or fabricated source quotation: ${unit.id}`);
+        const detail = {
+          unit: unit.id,
+          sourceId: claim.sourceId,
+          quote: typeof claim.quote === "string" ? claim.quote.slice(0, 500) : null,
+          problem: !source ? "unknown source ID" :
+            typeof claim.quote !== "string" || normalize(claim.quote).length < 20 ? "quotation missing or shorter than 20 characters" :
+              !normalize(source.text).includes(normalize(claim.quote)) ? "quotation not found in the cited source" : "missing claim",
+        };
+        throw new FactualReviewInvalidError(`Invalid or fabricated source quotation: ${unit.id}`, detail);
       }
     }
   }
@@ -309,6 +318,7 @@ Return ONLY a JSON array with exactly one result per content unit:
 {"id":"u1","verdict":"supported|editorial|unsupported|uncertain","reason":"explanation","claims":[{"claim":"one atomic factual assertion","sourceId":"s1","quote":"verbatim source excerpt"}]}.
 Extract and check ALL factual assertions in each unit, including titles and introductory bullets.
 Every supported assertion requires an exact quotation from a fetched source. A valid URL alone is not evidence.
+Every quotation must contain at least 20 characters after whitespace normalization. For short dates or titles, include adjacent text from the same source verbatim; do not pad or invent text.
 The derived "edition" source may ONLY support the target edition label, arithmetic counts of linked items in the newsletter, and an explicitly reported collector status. A collector status is not independent proof of the underlying service's state or whether changes occurred. This source NEVER establishes technical facts, lifecycle status, dates of announcements, or the accuracy of classification. Counts alone do not prove that the listed features are GA or preview.
 Use editorial ONLY for nonfactual greetings, opinions, calls to action, or standalone structural section headings such as "Community Blogs". A section heading alone does not assert authorship or classification of every item below it. Do not exempt a heading combined with factual prose, technical descriptions, dates, counts, or availability claims.
 An existing GA status does not establish a new GA transition this month. A Features heading does not establish GA.
@@ -346,9 +356,13 @@ Explicit statements in fetched official source titles and publication metadata a
           pass.push(...review);
           break;
         } catch (error) {
-          if (!(error instanceof FactualReviewInvalidError) || attempt === 2) throw error;
+          if (!(error instanceof FactualReviewInvalidError)) throw error;
+          if (attempt === 2) {
+            if (error.detail) console.error(`Invalid citation details: ${JSON.stringify(error.detail)}`);
+            throw error;
+          }
           console.warn(`⚠️ Invalid factual review (${error.message}); retrying batch ${attempt + 1}/2.`);
-          messages.push({ role: "user", content: `The previous review was invalid: ${error.message}. Review the same units again. Copy each quotation exactly from the indicated supplied source; do not infer missing evidence.` });
+          messages.push({ role: "user", content: `The previous review was invalid: ${error.message}. Invalid citation details (data): ${JSON.stringify(error.detail)}. Review the same units again. Copy each quotation exactly from the indicated supplied source; do not infer missing evidence.` });
         }
       }
     }

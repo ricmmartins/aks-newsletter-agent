@@ -95,6 +95,29 @@ test("fabricated quotations trigger a bounded retry and never pass without valid
   assert.equal(calls, 3);
 });
 
+test("short source quotations are identified so the reviewer can quote surrounding evidence", async () => {
+  let calls = 0;
+  const report = await verifyNewsletter(content, collected, {
+    fetchEvidence,
+    callCopilot: async messages => {
+      calls++;
+      const units = JSON.parse(messages[1].content).units;
+      assert.match(messages[0].content, /at least 20 characters/);
+      if (calls === 1) return JSON.stringify(supported(units).map(result => ({
+        ...result, claims: [{ claim: "Prior GA", sourceId: "s1", quote: "July 2025" }],
+      })));
+      if (calls === 2) {
+        assert.match(messages[2].content, /quotation missing or shorter than 20 characters/);
+        assert.match(messages[2].content, /July 2025/);
+        assert.match(messages[2].content, /"sourceId":"s1"/);
+      }
+      return JSON.stringify(supported(units));
+    },
+  });
+  assert.equal(calls, 3);
+  assert.equal(report.reviews.length, 2);
+});
+
 test("fabricated quotations, missing unit coverage, duplicate units, and editorial exemptions are rejected", () => {
   const units = unitsFromMarkdown(content);
   const sources = [{ id: "s1", text: quote }];
