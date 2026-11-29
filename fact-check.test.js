@@ -66,6 +66,30 @@ test("factual failures across batches retain their units and fetched evidence fo
   });
 });
 
+test("unlinked summary prose is reviewed against all cited sources, not only Azure Updates", async () => {
+  const secondUrl = "https://blog.aks.azure.com/2026/10/example";
+  const text = [
+    content,
+    `* **[Blog](${secondUrl})**: A community topic.`,
+    ...Array.from({ length: 4 }, (_, index) => `* **[Item ${index}](${url})**: A supported topic.`),
+    "This edition covers a community topic.",
+  ].join("\n\n");
+  let summaryReviews = 0;
+  await verifyNewsletter(text, collected, {
+    fetchEvidence: async requestedUrl => ({ url: requestedUrl, text: quote, fetchedAt: "2026-10-30T00:00:00Z" }),
+    callCopilot: async messages => {
+      const input = JSON.parse(messages[1].content);
+      if (input.units.some(unit => unit.text.startsWith("This edition"))) {
+        summaryReviews++;
+        assert.ok(input.sources.some(source => source.requestedUrl === secondUrl));
+        assert.ok(input.sources.some(source => source.requestedUrl === url));
+      }
+      return JSON.stringify(supported(input.units));
+    },
+  });
+  assert.equal(summaryReviews, 2);
+});
+
 test("fabricated quotations trigger a bounded retry and never pass without valid evidence", async () => {
   let calls = 0;
   const report = await verifyNewsletter(content, collected, {
