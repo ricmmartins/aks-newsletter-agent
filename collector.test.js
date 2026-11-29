@@ -47,6 +47,18 @@ test("Learn collection records partial coverage and fails when its index is unav
   await assert.rejects(collectLearnDocumentation(async () => null, () => true), /index is unavailable/);
 });
 
+test("redirect aliases produce one documentation entry per canonical Learn page", async () => {
+  const result = await collectLearnDocumentation(async url => url.endsWith("toc.json")
+    ? { json: async () => ({ items: [{ href: "alias" }, { href: "canonical" }] }) }
+    : { text: async () => learnPage("Canonical title", "2026-11-23").replace("</head>",
+      '<link rel="canonical" href="https://learn.microsoft.com/azure/aks/canonical"></head>') },
+    () => true);
+  assert.equal(result.updates.length, 1);
+  assert.equal(result.updates[0].url, "https://learn.microsoft.com/en-us/azure/aks/canonical");
+  assert.equal(result.snapshot.pages.length, 1);
+  assert.equal(result.coverage.fetchedPages, 2);
+});
+
 test("documentation notices require a previous page observation and retain effective dates", async () => {
   const url = "https://learn.microsoft.com/en-us/azure/aks/operational";
   const notice = "Starting June 1, 2027, AKS automatically upgrades clusters on unsupported versions.";
@@ -165,6 +177,25 @@ test("stored full-content snapshots distinguish metadata changes from article ch
   assert.equal(history.comparisons[0].status, "unchanged");
   assert.deepEqual(history.comparisons[0].added, []);
   assert.deepEqual(history.comparisons[0].removed, []);
+});
+
+test("unavailable archive lookups stop rather than repeatedly requesting a failing service", async () => {
+  const urls = ["sandbox", "operational"].map(slug => `https://learn.microsoft.com/en-us/azure/aks/${slug}`);
+  const snapshot = { pages: urls.map(url => documentationPage(url, learnPage("Page", "2026-11-23", "Current guidance."))) };
+  let archiveRequests = 0;
+  const history = await collectDocumentationHistory(async url => {
+    if (url.includes("/category/")) return { text: async () =>
+      '<h2><a href="/2026/11/azure-container-services-docs-weekly-update-2026-11-15-to-2026-11-22/">Digest</a></h2>' +
+      '<h2><a href="/2026/10/azure-container-services-docs-weekly-update-2026-10-18-to-2026-10-25/">Older</a></h2>' };
+    if (url.includes("weekly-update")) return { text: async () => urls.map(link =>
+      `<table><tr><td><h3><a href="${link}">Page</a></h3></td></tr><tr><td>Detected: 2026-11-21 00:15 UTC</td></tr></table>`).join("") };
+    archiveRequests++;
+    return null;
+  }, new Date("2026-11-01"), new Date("2026-11-30"), snapshot, null, { sleep: async () => {} });
+  assert.equal(archiveRequests, 1);
+  assert.equal(history.status, "partial");
+  assert.equal(history.comparisons.length, 0);
+  assert.match(history.unavailable[0].reason, /stopped after a fetch failure/);
 });
 
 test("dated engineering notices are independent of release collection and retain future dates", async () => {
