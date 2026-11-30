@@ -6,6 +6,8 @@ const path = require("node:path");
 const http = require("node:http");
 const fetch = require("node-fetch");
 const { verifyNewsletter, assertVerified, validateReview, unitsFromMarkdown, fetchEvidence: fetchSource, FactualReviewBlockedError } = require("./fact-check");
+const { documentationPage, documentationUpdate, reviewDocumentationContent } = require("./learn-docs");
+const { NewsletterGenerator } = require("./generator");
 
 const url = "https://learn.microsoft.com/azure/aks/node-auto-provisioning";
 const quote = "Node auto-provisioning support in AKS was announced as generally available in July 2025.";
@@ -387,6 +389,43 @@ test("collapsed documentation counts come from the complete rendered list and mi
     },
   });
   await assert.rejects(verifyNewsletter(text.replace("classified (8)", "classified (7)"), data), /count does not match/);
+});
+
+test("ms.date publication checks exact selected links, fetched editorial dates, and later metadata edits", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "newsletter-ms-date-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, "collected"));
+  const page = documentationPage(url, `<head><meta name="updated_at" content="2026-10-30">
+    <meta name="ms.date" content="2026-10-05"></head>
+    <main><div class="content"><h1>NAP</h1><p>${quote}</p></div></main>`);
+  const item = documentationUpdate(page);
+  await reviewDocumentationContent([item], [page], collected.metadata, {
+    callCopilot: async () => JSON.stringify([{ id: 0, category: "technical", summary: quote, quotes: [quote] }]),
+  });
+  const data = {
+    ...collected, metadata: { ...collected.metadata, documentationListingMode: "editorial-date-content" },
+    aks_docs_commits: [item],
+  };
+  const generator = new NewsletterGenerator(2026, 10);
+  generator.data = data;
+  const text = generator.generateDocumentationUpdates();
+  const source = requested => ({ url: requested, text: quote, fetchedAt: "2026-10-30T00:00:00Z", documentationEditorialDate: "2026-10-05" });
+  const options = {
+    fetchEvidence: async requested => source(requested),
+    callCopilot: async messages => JSON.stringify(supported(JSON.parse(messages[1].content).units)),
+  };
+  const report = await verifyNewsletter(text, data, options);
+  const file = path.join(root, "collected", "2026-10.json");
+  fs.writeFileSync(file, JSON.stringify(data));
+  fs.writeFileSync(path.join(root, "collected", "2026-10.verification.json"), JSON.stringify(report));
+  assert.doesNotThrow(() => assertVerified(text, "2026-10", root));
+  await assert.rejects(verifyNewsletter(text + `\n* **[Old](${item.url}-old)**: Old guidance.`, data, options), /links do not match/);
+  await assert.rejects(verifyNewsletter(text, data, {
+    ...options, fetchEvidence: async requested => ({ ...source(requested), documentationEditorialDate: "2026-09-05" }),
+  }), /fetched ms.date does not match/);
+  item.editorialDate = "2026-09-05";
+  fs.writeFileSync(file, JSON.stringify(data));
+  assert.throws(() => assertVerified(text, "2026-10", root), /links do not match/);
 });
 
 test("historical evidence is restricted to fixed Learn AKS captures and cannot redirect to current content", async () => {

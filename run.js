@@ -19,7 +19,7 @@ const { ContentCollector } = require("./collector");
 const { NewsletterGenerator } = require("./generator");
 const { NewsletterPolisher } = require("./polisher");
 const { verifyNewsletter, FactualReviewBlockedError } = require("./fact-check");
-const { reviewDocumentationChanges } = require("./learn-docs");
+const { reviewDocumentationContent, documentationUpdate, editorialDate } = require("./learn-docs");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -129,13 +129,25 @@ async function main() {
 
   // Phase 2: Generate draft
   if (!polishOnly) {
-    if (!noPolish) {
-      const collectedPath = path.join("collected", `${year}-${String(month).padStart(2, "0")}.json`);
-      const data = JSON.parse(fs.readFileSync(collectedPath, "utf8"));
-      await reviewDocumentationChanges(data.aks_docs_commits || [], { model: process.env.COPILOT_MODEL || "" });
-      data.metadata.documentationListingMode = "reviewed-content";
-      fs.writeFileSync(collectedPath, JSON.stringify(data, null, 2), "utf8");
+    const collectedPath = path.join("collected", `${year}-${String(month).padStart(2, "0")}.json`);
+    const data = JSON.parse(fs.readFileSync(collectedPath, "utf8"));
+    const snapshotPath = path.join("collected", `${year}-${String(month).padStart(2, "0")}.docs-snapshot.json`);
+    const pages = fs.existsSync(snapshotPath) ? JSON.parse(fs.readFileSync(snapshotPath, "utf8")).pages : [];
+    if (!Array.isArray(pages) || ((data.aks_docs_commits || []).length && !pages.length)) {
+      throw new Error("A full documentation snapshot is required to generate current documentation summaries.");
     }
+    const previous = new Map((data.aks_docs_commits || []).map(item => [item.url, item]));
+    const prefix = `${year}-${String(month).padStart(2, "0")}-`;
+    data.aks_docs_commits = pages.filter(page => editorialDate(page.editorialDate)?.startsWith(prefix))
+      .map(page => ({ ...previous.get(page.url), ...documentationUpdate(page) }));
+    if (!noPolish) {
+      await reviewDocumentationContent(data.aks_docs_commits || [], pages, { year, month }, {
+        model: process.env.COPILOT_MODEL || "",
+        onBatch: () => fs.writeFileSync(collectedPath, JSON.stringify(data, null, 2), "utf8"),
+      });
+    }
+    data.metadata.documentationListingMode = "editorial-date-content";
+    fs.writeFileSync(collectedPath, JSON.stringify(data, null, 2), "utf8");
     const generator = new NewsletterGenerator(year, month);
     const content = generator.generate();
     generator.save(content);

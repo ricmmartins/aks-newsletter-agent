@@ -6,7 +6,7 @@ const cheerio = require("cheerio");
 const { marked } = require("marked");
 const { callCopilot } = require("./copilot-client");
 const { SOURCES } = require("./config");
-const { documentationSelectionEvidence } = require("./learn-docs");
+const { documentationSelectionEvidence, documentationPublication, documentationPublicationEvidence, editorialDate } = require("./learn-docs");
 
 const POLICY = "two-source-grounded-reviews-v1";
 // Existing archive text can be rebuilt, but is not retroactively certified.
@@ -167,6 +167,7 @@ async function fetchEvidence(value, options = {}) {
     }
     const type = response.headers.get("content-type") || "";
     let text = body;
+    let documentationEditorialDate;
     let evidenceLimit = 24000;
     const azureUpdateId = url.match(/\/releasecommunications\/api\/v2\/azure\/rss\/(\d+)$/i)?.[1];
     if (azureUpdateId && !type.includes("xml") && !type.includes("rss")) {
@@ -225,6 +226,7 @@ async function fetchEvidence(value, options = {}) {
       const published = $('meta[property="article:published_time"]').first().attr("content")?.trim();
       const documentationUpdated = $('meta[name="updated_at"]').first().attr("content")?.trim();
       const editorialDate = $('meta[name="ms.date"]').first().attr("content")?.trim();
+      if (new URL(url).hostname === "learn.microsoft.com") documentationEditorialDate = editorialDate;
       const publicationMetadata = techCommunityPublication($, url);
       $("script,style,nav,header,footer,noscript").remove();
       const article = new URL(url).hostname === "techcommunity.microsoft.com"
@@ -247,7 +249,10 @@ async function fetchEvidence(value, options = {}) {
     text = normalize(text);
     if (text.length < 100) throw new Error(`Insufficient readable source evidence: ${url}`);
     // Reviewers must mark claims outside this excerpt as uncertain, never infer them.
-    return { url, text: text.slice(0, evidenceLimit), truncated: text.length > evidenceLimit, fetchedAt: new Date().toISOString() };
+    return {
+      url, text: text.slice(0, evidenceLimit), truncated: text.length > evidenceLimit, fetchedAt: new Date().toISOString(),
+      ...(documentationEditorialDate ? { documentationEditorialDate } : {}),
+    };
   }
   throw new Error(`Too many evidence redirects: ${value}`);
 }
@@ -301,6 +306,8 @@ function editionSummary(content, metadata, legacy = false) {
     text: `Target edition: ${monthName} ${year}. Newsletter section item counts (not proof of feature status): ${sectionCounts.join(" ")}${collectorStatus} ${renderedLists.join(" ")}`.trim() +
       (!legacy && metadata.documentationListingMode === "reviewed-content"
         ? ` Collector documentation selection: ${metadata.documentationSelectionEvidence}`
+        : !legacy && metadata.documentationListingMode === "editorial-date-content"
+        ? ` Collector editorial-date documentation selection: ${metadata.documentationPublicationEvidence}`
         : !legacy && metadata.documentationCoverage
         ? " Collector documentation listing: This section lists pages by their Learn update dates, without classifying technical changes versus editorial edits."
         : ""),
@@ -347,10 +354,36 @@ function validateReview(review, units, sources) {
   }
 }
 
+function monthlyDocumentationEntries(content, collected) {
+  if (collected.metadata.documentationListingMode !== "editorial-date-content") return null;
+  const entries = documentationPublication(collected.aks_docs_commits || [], collected.metadata).eligible;
+  const sections = [...content.matchAll(/^## [^\n]*Documentation Updates[^\n]*\n([\s\S]*?)(?=^## |^\s*---\s*$|(?![\s\S]))/gm)];
+  if (sections.length !== 1) throw new Error("Publication blocked: exactly one Documentation Updates section is required.");
+  const body = sections[0][1];
+  const actual = [...body.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map(match => sourceUrl(match[1])).sort();
+  const expected = entries.map(item => sourceUrl(item.url)).sort();
+  if (/<details\b|Updated pages not yet classified/i.test(body) || JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error("Publication blocked: documentation links do not match the reviewed ms.date selection.");
+  }
+  return entries;
+}
+
+function validateEditorialEvidence(entries, sources) {
+  for (const item of entries || []) {
+    const source = sources.find(source => source.requestedUrl === sourceUrl(item.url));
+    if (!source || editorialDate(source.documentationEditorialDate) !== editorialDate(item.editorialDate)) {
+      throw new Error(`Publication blocked: fetched ms.date does not match the selected article: ${item.url}`);
+    }
+  }
+}
+
 async function verifyNewsletter(content, collected, options = {}) {
   if (!collected || !Array.isArray(collected.azure_updates)) throw new Error("Collected source data is required for factual verification.");
+  const monthlyEntries = monthlyDocumentationEntries(content, collected);
   const selectionMetadata = collected.metadata.documentationListingMode === "reviewed-content"
-    ? { documentationSelectionEvidence: documentationSelectionEvidence(collected.aks_docs_commits || []) } : {};
+    ? { documentationSelectionEvidence: documentationSelectionEvidence(collected.aks_docs_commits || []) }
+    : collected.metadata.documentationListingMode === "editorial-date-content"
+    ? { documentationPublicationEvidence: documentationPublicationEvidence(collected.aks_docs_commits || [], collected.metadata) } : {};
   const summary = editionSummary(content, { ...collected.metadata, ...selectionMetadata });
   const loadSource = options.fetchEvidence || fetchEvidence;
   const model = options.callCopilot || callCopilot;
@@ -364,6 +397,7 @@ async function verifyNewsletter(content, collected, options = {}) {
     sources.push({ ...evidence, id: `s${sources.length + 1}`, requestedUrl: url });
   }
   if (!sources.length) throw new Error("No sources available for factual verification.");
+  validateEditorialEvidence(monthlyEntries, sources);
   sources.push(summary);
   const units = unitsFromMarkdown(content);
   const documentationUrls = new Set((collected.aks_docs_commits || [])
@@ -407,6 +441,7 @@ Extract and check ALL factual assertions in each unit, including titles and intr
 Every supported assertion requires an exact quotation from a fetched source. A valid URL alone is not evidence.
 Every quotation must contain at least 20 characters after whitespace normalization. For short dates or titles, include adjacent text from the same source verbatim; do not pad or invent text.
 The derived "edition" source may ONLY support the target edition label, arithmetic counts of linked items in the newsletter, and an explicitly reported collector status or documentation listing method. A collector status is not independent proof of the underlying service's state or whether changes occurred. This source NEVER establishes technical facts, lifecycle status, dates of announcements, or the accuracy of classification. Counts alone do not prove that the listed features are GA or preview.
+For editorial-date documentation selection, ms.date supports only the article's review/freshness date. It does not prove that particular guidance, capabilities, or historical differences were introduced that month. Summaries must describe current guidance, not unproven additions, removals, improvements, launches, or GA transitions.
 Use editorial ONLY for nonfactual greetings, opinions, calls to action, or standalone structural section headings such as "Community Blogs". A section heading alone does not assert authorship or classification of every item below it. Do not exempt a heading combined with factual prose, technical descriptions, dates, counts, or availability claims.
 An existing GA status does not establish a new GA transition this month. A Features heading does not establish GA.
 Check dates against the target edition, distinguish publication dates from event dates, and verify counts against the entire newsletter.
@@ -486,14 +521,16 @@ function assertVerified(content, slug, root = __dirname) {
     ? "unavailable" : summary?.text.includes("Collector reports partial documentation coverage;") ? "partial" : null;
   const reportsListingMethod = summary?.text.includes("Collector documentation listing:");
   const reportsSelection = summary?.text.includes("Collector documentation selection:");
-  if (reportedStatus || reportsListingMethod || reportsSelection) {
+  const reportsEditorialSelection = summary?.text.includes("Collector editorial-date documentation selection:");
+  if (reportedStatus || reportsListingMethod || reportsSelection || reportsEditorialSelection) {
     const dataPath = path.join(root, "collected", `${slug}.json`);
     if (!fs.existsSync(dataPath)) throw new Error(`Publication blocked: missing collector status for ${slug}.`);
     const collected = JSON.parse(fs.readFileSync(dataPath, "utf8"));
     if (collected.metadata?.year !== year || collected.metadata?.month !== month ||
         (reportedStatus && collected.metadata?.documentationUpdatesStatus !== reportedStatus) ||
         (reportsListingMethod && !collected.metadata?.documentationCoverage) ||
-        (reportsSelection && collected.metadata?.documentationListingMode !== "reviewed-content")) {
+        (reportsSelection && collected.metadata?.documentationListingMode !== "reviewed-content") ||
+        (reportsEditorialSelection && collected.metadata?.documentationListingMode !== "editorial-date-content")) {
       throw new Error(`Publication blocked: invalid collector status for ${slug}.`);
     }
     metadata.documentationUpdatesStatus = collected.metadata.documentationUpdatesStatus;
@@ -501,6 +538,11 @@ function assertVerified(content, slug, root = __dirname) {
     if (reportsSelection) {
       metadata.documentationListingMode = "reviewed-content";
       metadata.documentationSelectionEvidence = documentationSelectionEvidence(collected.aks_docs_commits || []);
+    }
+    if (reportsEditorialSelection) {
+      metadata.documentationListingMode = "editorial-date-content";
+      metadata.documentationPublicationEvidence = documentationPublicationEvidence(collected.aks_docs_commits || [], collected.metadata);
+      validateEditorialEvidence(monthlyDocumentationEntries(content, collected), report.sources);
     }
   }
   if (!summary || ![editionSummary(content, metadata).text, editionSummary(content, { year, month }, true).text].includes(summary.text)) {
