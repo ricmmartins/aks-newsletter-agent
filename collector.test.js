@@ -55,7 +55,8 @@ test("reviewed documentation selection excludes editorial and unchanged pages an
   assert.match(section, /documented endpoint requirement changed from public to private/);
   assert.match(section, /observed on 2026-10-20/);
   assert.match(section, /Updated pages not yet classified \(1\)/);
-  assert.match(section, /excluded from highlights: 2/);
+  assert.match(section, /classified by the collector as editorial or unchanged are excluded from highlights/);
+  assert.doesNotMatch(section, /sandbox-editorial|sandbox-unchanged/);
   assert.ok(section.indexOf(unknown.url) > section.indexOf("<details>"));
   technical.contentComparison = { ...comparison, currentContentHash: "changed-after-review" };
   assert.equal(documentationSelection([technical]).unclassified.length, 1);

@@ -208,6 +208,9 @@ category is technical, editorial, or uncertain. Technical requires a concrete ch
 requirements, limits, support, API/code, or operational behavior. Typos, formatting, rephrasing and link housekeeping
 are editorial. Title-only differences, removed preview labels without supporting body changes, ambiguous diffs,
 and insufficient context are uncertain. Never equate documentation changes to a launch or date product changes.
+Blocks can be rewrapped, nested or repeated. An added block can contain previously documented statements.
+Do not call every statement in an added block new. Describe only differences demonstrated by both versions;
+omit claims whose novelty is uncertain. Contradictory guidance must not be presented as an unqualified recommendation.
 For technical changes write a concise plain-text summary of the documented difference, not a feature announcement.
 Quote exact added AND removed blocks where both exist, using side "added" or "removed". For addition-only or
 removal-only diffs quote the available side and describe only that textual change, not the opposite product behavior.

@@ -93,8 +93,9 @@ test("unlinked summary prose is reviewed against all cited sources, not only Azu
 test("large documentation listings bound summary evidence without losing linked evidence or report excerpts", async () => {
   const secondUrl = "https://learn.microsoft.com/en-us/azure/aks/sandbox";
   const sourceText = quote + " More official source text.".repeat(200);
+  const archivedUrl = "https://web.archive.org/web/20260930120000id_/https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning";
   const text = [
-    content,
+    `${content} [Baseline](${archivedUrl})`,
     ...Array.from({ length: 5 }, (_, index) => `* **[Item ${index}](${url})**: A supported topic.`),
     "This edition includes documentation.",
     `* **[Sandbox](${secondUrl})**: A supported topic.`,
@@ -104,20 +105,24 @@ test("large documentation listings bound summary evidence without losing linked 
   const report = await verifyNewsletter(text, {
     ...collected,
     metadata: { ...collected.metadata, documentationHistory: { candidates: [{ summary: "Untrusted summary." }] } },
-    aks_docs_commits: [{ source: "Microsoft Learn", url }],
+    aks_docs_commits: [{ source: "Microsoft Learn", url, contentComparison: { baselineEvidenceUrl: archivedUrl } }],
   }, {
     fetchEvidence: async requestedUrl => ({ url: requestedUrl, text: sourceText, fetchedAt: "2026-10-30T00:00:00Z" }),
     callCopilot: async messages => {
       const input = JSON.parse(messages[1].content);
       assert.deepEqual(input.target, { year: 2026, month: 10 });
       const source = input.sources.find(item => item.requestedUrl === url);
+      const baseline = input.sources.find(item => item.requestedUrl === archivedUrl);
       if (input.units.some(unit => unit.text.startsWith("This edition"))) {
         summaryBatches++;
         assert.equal(source.text.length, 1500);
         assert.equal(source.truncated, true);
+        assert.equal(baseline.text.length, 1500);
+        assert.equal(baseline.truncated, true);
       } else {
         linkedBatches++;
         assert.equal(source.text, sourceText);
+        assert.equal(baseline.text, sourceText);
       }
       return JSON.stringify(supported(input.units));
     },

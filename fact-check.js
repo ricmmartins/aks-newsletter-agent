@@ -357,7 +357,8 @@ async function verifyNewsletter(content, collected, options = {}) {
   sources.push(summary);
   const units = unitsFromMarkdown(content);
   const documentationUrls = new Set((collected.aks_docs_commits || [])
-    .filter(item => item.source === "Microsoft Learn").map(item => sourceUrl(item.url)));
+    .filter(item => item.source === "Microsoft Learn").flatMap(item =>
+      [item.url, item.contentComparison?.baselineEvidenceUrl].filter(value => /^https:\/\//.test(value || "")).map(sourceUrl)));
   if (!units.length) throw new Error("No newsletter content to verify.");
   const reviews = [];
   for (const perspective of [

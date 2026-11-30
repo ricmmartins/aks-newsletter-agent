@@ -166,7 +166,7 @@ class NewsletterGenerator {
       const groups = documentationSelection(learn);
       if (learn.length) {
         lines.push("Highlights below describe reviewed differences in documentation, not feature launches. Comparisons may span more than this month.\n");
-        lines.push(`Editorial or unchanged pages excluded from highlights: ${groups.editorial.length + groups.unchanged.length}.\n`);
+        lines.push("Pages classified by the collector as editorial or unchanged are excluded from highlights.\n");
         lines.push("### Reviewed technical changes\n");
         if (!groups.technical.length) lines.push("No technical changes have sufficient reviewed historical evidence for this section.\n");
         for (const item of groups.technical) {
