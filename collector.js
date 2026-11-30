@@ -8,7 +8,7 @@ const cheerio = require("cheerio");
 const fs = require("fs");
 const path = require("path");
 const { marked } = require("marked");
-const { collectLearnDocumentation, collectDocumentationHistory, documentationUpdate, operationalNotices } = require("./learn-docs");
+const { collectLearnDocumentation, collectDocumentationHistory, documentationUpdate, operationalNotices, editorialDate } = require("./learn-docs");
 const {
   SOURCES,
   AKS_KEYWORDS,
@@ -229,13 +229,16 @@ class ContentCollector {
     );
     const history = await collectDocumentationHistory(
       (url) => this._safeFetch(url), this.windowStart, this.windowEnd, result.snapshot, previous,
-      { previousEvidenceUrl: `https://raw.githubusercontent.com/ricmmartins/aks-newsletter-agent/main/collected/${previousSlug}.docs-snapshot.json` }
+      { currentContentOnly: true }
     );
     const { discoveredPages, ...historyMetadata } = history;
     this.collected.metadata.documentationHistory = historyMetadata;
     result.snapshot.pages.push(...discoveredPages.map(({ excerpt, summary, ...page }) => page));
     result.snapshot.pages.sort((a, b) => a.url.localeCompare(b.url));
-    result.updates.push(...discoveredPages.filter(page => this._isWithinWindow(page.updatedAt)).map(documentationUpdate));
+    result.updates.push(...discoveredPages.filter(page => {
+      const date = editorialDate(page.editorialDate);
+      return date && this._isWithinWindow(date);
+    }).map(documentationUpdate));
     result.updates.sort((a, b) => a.url.localeCompare(b.url));
     result.coverage.supplementalPages = discoveredPages.length;
     const comparisons = new Map(history.comparisons.map(item => [item.url, item]));
@@ -249,7 +252,7 @@ class ContentCollector {
     ];
     this.collected.metadata.documentationUpdatesStatus = result.coverage.status;
     this.collected.metadata.documentationCoverage = result.coverage;
-    this.collected.metadata.documentationListingMode = "reviewed-content";
+    this.collected.metadata.documentationListingMode = "editorial-date-content";
     fs.mkdirSync(this.outputDir, { recursive: true });
     const slug = `${this.year}-${String(this.month).padStart(2, "0")}`;
     fs.writeFileSync(path.join(this.outputDir, `${slug}.docs-snapshot.json`),

@@ -6,7 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const { SECTION_HEADERS, SOURCES, AKS_COMMUNITY_PATTERNS } = require("./config");
-const { documentationSelection } = require("./learn-docs");
+const { documentationPublication, editorialDate } = require("./learn-docs");
 
 class NewsletterGenerator {
   constructor(year, month, collectedDir = "collected", outputDir = "newsletters") {
@@ -162,38 +162,16 @@ class NewsletterGenerator {
         lines.push("No documentation updates are listed in this section.\n");
       }
     } else {
-      const learn = docs.filter(item => item.source === "Microsoft Learn");
-      const groups = documentationSelection(learn);
-      if (learn.length) {
-        lines.push("Highlights below describe reviewed differences in documentation, not feature launches. Comparisons may span more than this month.\n");
-        lines.push("Pages classified by the collector as editorial or unchanged are excluded from highlights.\n");
-        lines.push("### Reviewed technical changes\n");
-        if (!groups.technical.length) lines.push("No technical changes have sufficient reviewed historical evidence for this section.\n");
-        for (const item of groups.technical) {
-          lines.push(this._formatEntry({ ...item, summary: item.changeReview.summary, summaryIsMetadata: false }));
-          const comparison = item.contentComparison;
-          lines.push(`Compared with the [baseline documentation](${comparison.baselineEvidenceUrl}) observed on ${comparison.baselineObservedAt.slice(0, 10)}. This interval does not establish when the product changed.\n`);
+      const groups = documentationPublication(docs, { year: this.year, month: this.month });
+      if (groups.eligible.length) {
+        lines.push(`These articles have an editorial ms.date in ${this.monthName} ${this.year}. Summaries describe current documentation, not features launched this month.\n`);
+        for (const item of groups.eligible) {
+          lines.push(this._formatEntry({ ...item, summary: item.contentReview.summary, summaryIsMetadata: false }));
+          lines.push(`Documentation review date (ms.date): ${editorialDate(item.editorialDate)}.\n`);
         }
-        lines.push(`<details>\n<summary>Updated pages not yet classified (${groups.unclassified.length})</summary>\n`);
-        lines.push("These pages have update metadata in the edition month, but insufficient reviewed history to distinguish technical changes from editorial edits.\n");
-        for (const item of groups.unclassified) {
-          const date = new Date(item.date);
-          if (!Number.isFinite(date.getTime())) throw new Error(`Invalid Learn update date: ${item.url}`);
-          const label = date.toLocaleDateString("en-US", {
-            year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
-          });
-          lines.push(this._formatEntry({
-            ...item, summary: `Learn page metadata (updated_at): ${label}.`,
-            summaryIsMetadata: false,
-          }));
-          lines.push("");
-        }
-        lines.push("</details>\n");
+      } else {
+        lines.push(`No documentation articles qualified for this section with a reviewed summary and an editorial ms.date in ${this.monthName} ${this.year}.\n`);
       }
-      docs.filter(item => item.source !== "Microsoft Learn").forEach((item) => {
-        lines.push(this._formatEntry(item));
-        lines.push(""); // blank line between entries for readability
-      });
     }
     return lines.join("\n");
   }

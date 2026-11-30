@@ -9,11 +9,12 @@ const {
   collectLearnDocumentation, collectDocumentationHistory, documentationUrls,
   documentationPage, digestCandidates,
   comparePages, reviewDocumentationChanges, documentationSelection,
+  documentationUpdate, editorialDate, documentationPublication, reviewDocumentationContent,
 } = require("./learn-docs");
 
 function learnPage(title, updatedAt, notice = "") {
   return `<html><head><meta name="updated_at" content="${updatedAt}">
-    <meta name="ms.date" content="2026-11-18">
+    <meta name="ms.date" content="${updatedAt.slice(0, 10)}">
     <meta name="description" content="An official description."></head>
     <body><main><div class="content"><h1>${title}</h1><p>${notice}</p></div></main></body></html>`;
 }
@@ -49,20 +50,60 @@ test("reviewed documentation selection excludes editorial and unchanged pages an
   ]) });
   const groups = documentationSelection([technical, editorial, unchanged, unknown]);
   assert.deepEqual(Object.values(groups).map(items => items.length), [1, 1, 1, 1]);
-  const generator = new NewsletterGenerator(2026, 11);
-  generator.data = { aks_docs_commits: [technical, editorial, unchanged, unknown] };
-  const section = generator.generateDocumentationUpdates();
-  assert.match(section, /documented endpoint requirement changed from public to private/);
-  assert.match(section, /observed on 2026-10-20/);
-  assert.match(section, /Updated pages not yet classified \(1\)/);
-  assert.match(section, /classified by the collector as editorial or unchanged are excluded from highlights/);
-  assert.doesNotMatch(section, /sandbox-editorial|sandbox-unchanged/);
-  assert.ok(section.indexOf(unknown.url) > section.indexOf("<details>"));
   technical.contentComparison = { ...comparison, currentContentHash: "changed-after-review" };
   assert.equal(documentationSelection([technical]).unclassified.length, 1);
   await assert.rejects(() => reviewDocumentationChanges([technical], { callCopilot: async () => JSON.stringify([
     { id: 0, category: "technical", summary: "Invented summary.", quotes: [{ side: "added", text: "A fabricated long quotation not present in the input." }] },
   ]) }), /lacks both sides|Invalid documentation diff quotation/);
+});
+
+test("documentation publication uses ms.date and current summaries, never old comparisons or unreviewed lists", async () => {
+  const url = "https://learn.microsoft.com/en-us/azure/aks/sandbox";
+  const guidance = "This cluster requires a private endpoint for every deployment.";
+  const page = documentationPage(url, learnPage("Sandbox", "2026-11-23", guidance)
+    .replace('name="ms.date" content="2026-11-23"', 'name="ms.date" content="2026-11-05"'));
+  const current = documentationUpdate(page);
+  const old = { ...current, url: `${url}-old`, editorialDate: "2026-10-31" };
+  const invalid = { ...current, url: `${url}-invalid`, editorialDate: "11/31/2026" };
+  const missing = { ...current, url: `${url}-missing`, editorialDate: undefined };
+  const edition = { year: 2026, month: 11 };
+  const summary = "The guide documents the private endpoint requirement for cluster deployments.";
+  const review = { id: 0, category: "technical", summary, quotes: [guidance] };
+  const updates = [current, old, invalid, missing];
+  await reviewDocumentationContent(updates, [page], edition, {
+    callCopilot: async messages => {
+      assert.equal(JSON.parse(messages[1].content).length, 1);
+      return JSON.stringify([review]);
+    },
+  });
+  assert.equal(editorialDate("11/05/2026"), "2026-11-05");
+  assert.equal(editorialDate("2026-11-31"), null);
+  assert.deepEqual(Object.values(documentationPublication(updates, edition)).map(items => items.length), [1, 0, 3]);
+  const generator = new NewsletterGenerator(2026, 11);
+  generator.data = { aks_docs_commits: [...updates, { ...current, url: `${url}-unknown`, contentReview: undefined }] };
+  const section = generator.generateDocumentationUpdates();
+  assert.match(section, /private endpoint requirement/);
+  assert.match(section, /review date \(ms.date\): 2026-11-05/);
+  assert.doesNotMatch(section, /sandbox-old|sandbox-invalid|sandbox-missing|sandbox-unknown|<details>|baseline|2026-10-31/);
+  current.editorialDate = "2026-11-06";
+  assert.equal(documentationPublication([current], edition).eligible.length, 0);
+  current.editorialDate = "2026-11-05";
+  await assert.rejects(reviewDocumentationContent([{ ...current, contentReview: undefined }], [page], edition, {
+    callCopilot: async () => JSON.stringify([{ ...review, quotes: ["An invented quotation that does not appear in the documentation."] }]),
+  }), /Invalid current documentation review/);
+  await assert.rejects(reviewDocumentationContent([{ ...current, contentHash: "a".repeat(64) }], [page], edition), /inconsistent current documentation evidence/);
+});
+
+test("Learn monthly candidates use ms.date even when updated_at falls in another month", async () => {
+  const collector = new ContentCollector(2026, 11);
+  const result = await collectLearnDocumentation(async url => ({
+    json: async () => ({ items: [{ href: "reviewed" }, { href: "rebuilt" }] }),
+    text: async () => url.endsWith("/reviewed")
+      ? learnPage("Reviewed", "2026-12-01", "Current technical guidance.").replace('name="ms.date" content="2026-12-01"', 'name="ms.date" content="11/30/2026"')
+      : learnPage("Rebuilt", "2026-11-18", "Older technical guidance.").replace('name="ms.date" content="2026-11-18"', 'name="ms.date" content="2026-10-01"'),
+  }), date => collector._isWithinWindow(date));
+  assert.deepEqual(result.updates.map(item => item.title), ["Reviewed"]);
+  assert.equal(result.updates[0].editorialDate, "11/30/2026");
 });
 
 test("Learn documentation collection deduplicates AKS pages and ignores external services", async () => {
@@ -146,7 +187,7 @@ test("collector persists documentation snapshots without requesting GitHub", asy
   assert.equal(fs.existsSync(path.join(dir, "2026-11.docs-snapshot.json")), true);
 });
 
-test("complete Learn page listings retain update dates without implying feature launches", () => {
+test("update-date-only Learn pages remain internal rather than appearing in a collapsed list", () => {
   const generator = new NewsletterGenerator(2026, 11);
   generator.data = {
     metadata: { documentationUpdatesStatus: "partial" },
@@ -157,7 +198,8 @@ test("complete Learn page listings retain update dates without implying feature 
     })),
   };
   const section = generator.generateDocumentationUpdates();
-  assert.equal((section.match(/Learn page metadata \(updated_at\): November 23, 2026/g) || []).length, 60);
+  assert.doesNotMatch(section, /page-\d|updated_at|<details>/);
+  assert.match(section, /No documentation articles qualified/);
   assert.doesNotMatch(section, /last updated on/);
   assert.match(section, /partial documentation coverage/);
   assert.doesNotMatch(section, /\[NEEDS DESCRIPTION\]|generally available|new capability/);
@@ -207,6 +249,14 @@ test("documentation history uses only pre-month public captures and retains actu
   assert.match(history.comparisons[0].removed.join(" "), /different network setting/);
   assert.match(history.comparisons[0].interpretation, /not proof of a new feature/);
   assert.ok(requests.every(requested => !requested.includes("untrusted.invalid")));
+
+  requests.length = 0;
+  const discoveryOnly = await collectDocumentationHistory(
+    request, new Date("2026-11-01"), new Date("2026-11-30"), snapshot, null, { currentContentOnly: true }
+  );
+  assert.equal(discoveryOnly.candidates.length, 1);
+  assert.equal(discoveryOnly.comparisons.length, 0);
+  assert.ok(requests.every(requested => !requested.startsWith("https://archive.org/") && !requested.startsWith("https://web.archive.org/")));
 
   captured = "20261107120000";
   requests.length = 0;
