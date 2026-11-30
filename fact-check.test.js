@@ -345,6 +345,63 @@ test("unsupported evidence hosts block verification before making a network requ
   await assert.rejects(verifyNewsletter("* **[Unsafe](https://127.0.0.1/test)**: Text.", collected), /Unsupported evidence URL/);
 });
 
+test("documentation selection evidence is bound to the collected classification at publication", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "newsletter-doc-selection-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, "collected"));
+  const data = {
+    ...collected, metadata: { ...collected.metadata, documentationListingMode: "reviewed-content" },
+    aks_docs_commits: [{ url, source: "Microsoft Learn", title: "NAP" }],
+  };
+  const report = await verifyNewsletter(content, data, {
+    fetchEvidence, callCopilot: async messages => JSON.stringify(supported(JSON.parse(messages[1].content).units)),
+  });
+  assert.match(report.sources.find(source => source.id === "edition").text, /unclassified: 1 pages/);
+  fs.writeFileSync(path.join(root, "collected", "2026-10.verification.json"), JSON.stringify(report));
+  const file = path.join(root, "collected", "2026-10.json");
+  fs.writeFileSync(file, JSON.stringify(data));
+  assert.doesNotThrow(() => assertVerified(content, "2026-10", root));
+  data.aks_docs_commits = [];
+  fs.writeFileSync(file, JSON.stringify(data));
+  assert.throws(() => assertVerified(content, "2026-10", root), /invalid edition summary/);
+});
+
+test("historical evidence is restricted to fixed Learn AKS captures and cannot redirect to current content", async () => {
+  const archived = "https://web.archive.org/web/20261020120000id_/https://learn.microsoft.com/en-us/azure/aks/sandbox";
+  const result = await fetchSource(archived, {
+    fetch: async () => ({
+      ok: true, status: 200, headers: { get: () => "text/html" },
+      text: async () => `<main>${"Historical AKS configuration guidance. ".repeat(5)}</main>`,
+    }),
+  });
+  assert.match(result.text, /Archived documentation captured on: 2026-10-20/);
+  await assert.rejects(fetchSource(archived, {
+    fetch: async () => ({ status: 302, headers: { get: () => "https://learn.microsoft.com/en-us/azure/aks/sandbox" } }),
+  }), /changed the historical capture/);
+  for (const invalid of [
+    "https://web.archive.org/web/20261020120000id_/https://example.com/azure/aks/sandbox",
+    "https://web.archive.org/web/20261020120000id_/https://learn.microsoft.com/en-us/azure/storage/sandbox",
+    "https://web.archive.org/web/latest/https://learn.microsoft.com/en-us/azure/aks/sandbox",
+  ]) await assert.rejects(fetchSource(invalid), /Unsupported evidence URL/);
+});
+
+test("stored snapshot evidence selects the requested full article and checks its content hash", async () => {
+  const { createHash } = require("node:crypto");
+  const snapshotUrl = `https://raw.githubusercontent.com/ricmmartins/aks-newsletter-agent/main/collected/2026-10.docs-snapshot.json?article=${encodeURIComponent(url)}`;
+  const text = "Historical requirements and configuration guidance for this AKS article. ".repeat(3);
+  const snapshot = { observedAt: "2026-10-31T12:00:00Z", pages: [{
+    url, content: text, extractionVersion: 2, contentHash: createHash("sha256").update(text).digest("hex"),
+  }, { url: `${url}-other`, content: "Unrelated article content." }] };
+  const options = { fetch: async () => ({
+    ok: true, status: 200, headers: { get: () => "text/plain" }, text: async () => JSON.stringify(snapshot),
+  }) };
+  const result = await fetchSource(snapshotUrl, options);
+  assert.match(result.text, /snapshot observed at: 2026-10-31/);
+  assert.doesNotMatch(result.text, /Unrelated article/);
+  snapshot.pages[0].content += "tampered";
+  await assert.rejects(fetchSource(snapshotUrl, options), /invalid full-content snapshot evidence/);
+});
+
 test("HTML evidence retains source publication metadata removed with page headers", async () => {
   const articleUrl = "https://blog.aks.azure.com/2026/11/24/example";
   const result = await fetchSource(articleUrl, {

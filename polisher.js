@@ -134,6 +134,7 @@ RULES:
 - The fixed AKS Releases and Public Roadmap reference links are valid without descriptions; preserve them unchanged.
 - You may shorten the title but the URL in parentheses must remain unchanged.
 - Preserve YouTube publication dates and distinguish them from the session month in the title; do not present an earlier session as having taken place in the publication month.
+- Preserve documentation classification groups, collapsed unclassified pages, comparison intervals and exclusions. Never promote unclassified pages or removed preview labels to technical highlights or GA announcements.
 - Be technical, not marketing
 - A release-note "Features" heading is NOT proof of general availability. Never infer a new GA transition from existing availability, documentation changes, or a new subfeature.
 - Preserve the scope of each announcement: improvements to NAP do not mean NAP itself just became GA. Only assert a GA transition explicitly supported by the source.

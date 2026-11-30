@@ -228,7 +228,8 @@ class ContentCollector {
       (url) => this._safeFetch(url), (date) => this._isWithinWindow(date), previous
     );
     const history = await collectDocumentationHistory(
-      (url) => this._safeFetch(url), this.windowStart, this.windowEnd, result.snapshot, previous
+      (url) => this._safeFetch(url), this.windowStart, this.windowEnd, result.snapshot, previous,
+      { previousEvidenceUrl: `https://raw.githubusercontent.com/ricmmartins/aks-newsletter-agent/main/collected/${previousSlug}.docs-snapshot.json` }
     );
     const { discoveredPages, ...historyMetadata } = history;
     this.collected.metadata.documentationHistory = historyMetadata;
@@ -248,6 +249,7 @@ class ContentCollector {
     ];
     this.collected.metadata.documentationUpdatesStatus = result.coverage.status;
     this.collected.metadata.documentationCoverage = result.coverage;
+    this.collected.metadata.documentationListingMode = "reviewed-content";
     fs.mkdirSync(this.outputDir, { recursive: true });
     const slug = `${this.year}-${String(this.month).padStart(2, "0")}`;
     fs.writeFileSync(path.join(this.outputDir, `${slug}.docs-snapshot.json`),

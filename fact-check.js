@@ -6,6 +6,7 @@ const cheerio = require("cheerio");
 const { marked } = require("marked");
 const { callCopilot } = require("./copilot-client");
 const { SOURCES } = require("./config");
+const { documentationSelectionEvidence } = require("./learn-docs");
 
 const POLICY = "two-source-grounded-reviews-v1";
 // Existing archive text can be rebuilt, but is not retroactively certified.
@@ -49,7 +50,10 @@ function sourceUrl(value) {
   const url = new URL(value.replace(/&amp;/g, "&"));
   for (const key of ["utm_source", "utm_medium", "utm_campaign"]) url.searchParams.delete(key);
   url.hash = "";
-  if (url.protocol !== "https:" || url.username || url.password || url.port || !SOURCE_HOSTS.has(url.hostname)) {
+  const archivedLearn = url.hostname === "web.archive.org" &&
+    /^\/web\/\d{14}id_\/https:\/\/learn\.microsoft\.com\/en-us\/azure\/aks\/[^?#]*$/.test(url.pathname) && !url.search;
+  if (url.protocol !== "https:" || url.username || url.password || url.port ||
+      (!SOURCE_HOSTS.has(url.hostname) && !archivedLearn)) {
     throw new Error(`Unsupported evidence URL; manual source review required: ${url}`);
   }
   return url.href;
@@ -118,6 +122,7 @@ async function fetchEvidence(value, options = {}) {
   const sleep = options.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms)));
   const timeoutMs = options.timeoutMs ?? 20000;
   let url = sourceUrl(azureUpdateFeedUrl(sourceUrl(value)));
+  const archivePath = new URL(url).hostname === "web.archive.org" ? new URL(url).pathname : null;
   for (let redirects = 0; redirects <= 4; redirects++) {
     let response;
     let body;
@@ -125,7 +130,7 @@ async function fetchEvidence(value, options = {}) {
       const signal = AbortSignal.timeout(timeoutMs);
       try {
         response = await request(url, {
-          redirect: "manual", size: 2 * 1024 * 1024, signal,
+          redirect: "manual", size: url.includes(".docs-snapshot.json?article=") ? 64 * 1024 * 1024 : 2 * 1024 * 1024, signal,
           headers: { "User-Agent": "AKSNewsletter-FactCheck/1.0", Accept: "application/rss+xml,application/xml,text/html,application/json,text/plain" },
         });
         if (response.status === 429 || response.status >= 500) {
@@ -155,6 +160,9 @@ async function fetchEvidence(value, options = {}) {
       response.body?.destroy();
       if (!location) throw new Error(`Evidence redirect has no destination: ${url}`);
       url = sourceUrl(new URL(location, url).href);
+      if (archivePath && new URL(url).pathname !== archivePath) {
+        throw new Error("Archived evidence redirect changed the historical capture.");
+      }
       continue;
     }
     const type = response.headers.get("content-type") || "";
@@ -201,6 +209,16 @@ async function fetchEvidence(value, options = {}) {
       }
     } else if (options.youtubeFeedVideoId) {
       throw new Error(`YouTube channel feed returned an unexpected content type: ${url} (${type || "unknown"})`);
+    } else if (new URL(url).hostname === "raw.githubusercontent.com" && url.includes(".docs-snapshot.json?article=")) {
+      const snapshot = JSON.parse(body);
+      const articleUrl = new URL(url).searchParams.get("article");
+      const page = snapshot.pages?.find(page => page.url === articleUrl);
+      if (page?.extractionVersion !== 2 || !page.content ||
+          createHash("sha256").update(page.content).digest("hex") !== page.contentHash) {
+        throw new Error(`Missing or invalid full-content snapshot evidence: ${url}`);
+      }
+      text = `Stored documentation snapshot observed at: ${snapshot.observedAt}\nArticle: ${articleUrl}\n${page.content}`;
+      evidenceLimit = 48000;
     } else if (type.includes("html")) {
       const $ = cheerio.load(body);
       const pageTitle = $("head title").first().text().trim();
@@ -213,6 +231,8 @@ async function fetchEvidence(value, options = {}) {
         ? $('[class*="lia-g-message-body-blog"]').first() : null;
       if (article?.length) evidenceLimit = 48000;
       const pageText = normalize((article?.length ? article : $("main").length ? $("main") : $("body")).text());
+      const capture = new URL(url).pathname.match(/^\/web\/(\d{4})(\d{2})(\d{2})\d{6}id_\//);
+      if (capture || new URL(url).hostname === "learn.microsoft.com") evidenceLimit = 48000;
       if (pageText.length < 100) throw new Error(`Insufficient readable source evidence: ${url}`);
       text = [
         pageTitle && `Page title: ${pageTitle}`,
@@ -220,6 +240,7 @@ async function fetchEvidence(value, options = {}) {
         documentationUpdated && `Documentation updated_at metadata: ${documentationUpdated}`,
         editorialDate && `Documentation editorial ms.date metadata: ${editorialDate}`,
         ...publicationMetadata,
+        capture && `Archived documentation captured on: ${capture[1]}-${capture[2]}-${capture[3]}`,
         pageText,
       ].filter(Boolean).join("\n");
     }
@@ -268,7 +289,9 @@ function editionSummary(content, metadata, legacy = false) {
   return {
     id: "edition", kind: "derived",
     text: `Target edition: ${monthName} ${year}. Newsletter section item counts (not proof of feature status): ${sectionCounts.join(" ")}${collectorStatus}` +
-      (!legacy && metadata.documentationCoverage
+      (!legacy && metadata.documentationListingMode === "reviewed-content"
+        ? ` Collector documentation selection: ${metadata.documentationSelectionEvidence}`
+        : !legacy && metadata.documentationCoverage
         ? " Collector documentation listing: This section lists pages by their Learn update dates, without classifying technical changes versus editorial edits."
         : ""),
   };
@@ -316,7 +339,9 @@ function validateReview(review, units, sources) {
 
 async function verifyNewsletter(content, collected, options = {}) {
   if (!collected || !Array.isArray(collected.azure_updates)) throw new Error("Collected source data is required for factual verification.");
-  const summary = editionSummary(content, collected.metadata);
+  const selectionMetadata = collected.metadata.documentationListingMode === "reviewed-content"
+    ? { documentationSelectionEvidence: documentationSelectionEvidence(collected.aks_docs_commits || []) } : {};
+  const summary = editionSummary(content, { ...collected.metadata, ...selectionMetadata });
   const loadSource = options.fetchEvidence || fetchEvidence;
   const model = options.callCopilot || callCopilot;
   const urls = new Set();
@@ -447,17 +472,23 @@ function assertVerified(content, slug, root = __dirname) {
   const reportedStatus = summary?.text.includes("Collector reports AKS documentation change tracking is unavailable for this edition.")
     ? "unavailable" : summary?.text.includes("Collector reports partial documentation coverage;") ? "partial" : null;
   const reportsListingMethod = summary?.text.includes("Collector documentation listing:");
-  if (reportedStatus || reportsListingMethod) {
+  const reportsSelection = summary?.text.includes("Collector documentation selection:");
+  if (reportedStatus || reportsListingMethod || reportsSelection) {
     const dataPath = path.join(root, "collected", `${slug}.json`);
     if (!fs.existsSync(dataPath)) throw new Error(`Publication blocked: missing collector status for ${slug}.`);
     const collected = JSON.parse(fs.readFileSync(dataPath, "utf8"));
     if (collected.metadata?.year !== year || collected.metadata?.month !== month ||
         (reportedStatus && collected.metadata?.documentationUpdatesStatus !== reportedStatus) ||
-        (reportsListingMethod && !collected.metadata?.documentationCoverage)) {
+        (reportsListingMethod && !collected.metadata?.documentationCoverage) ||
+        (reportsSelection && collected.metadata?.documentationListingMode !== "reviewed-content")) {
       throw new Error(`Publication blocked: invalid collector status for ${slug}.`);
     }
     metadata.documentationUpdatesStatus = collected.metadata.documentationUpdatesStatus;
     metadata.documentationCoverage = reportsListingMethod ? collected.metadata.documentationCoverage : undefined;
+    if (reportsSelection) {
+      metadata.documentationListingMode = "reviewed-content";
+      metadata.documentationSelectionEvidence = documentationSelectionEvidence(collected.aks_docs_commits || []);
+    }
   }
   if (!summary || ![editionSummary(content, metadata).text, editionSummary(content, { year, month }, true).text].includes(summary.text)) {
     throw new Error(`Publication blocked: invalid edition summary for ${slug}.`);
