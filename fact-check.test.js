@@ -394,6 +394,25 @@ test("long TechCommunity evidence retains the complete article without unrelated
   assert.doesNotMatch(result.text, /Unrelated page content/);
 });
 
+test("TechCommunity publication evidence belongs to the linked article, not another embedded message", async () => {
+  const articleUrl = "https://techcommunity.microsoft.com/blog/appsonazureblog/ct-p/4569460";
+  const html = `<html><head><title>Flex nodes</title>
+    <script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ messages: [
+      { __typename: "BlogTopicMessage", id: "message:4569460", subject: "Flex nodes", postTime: "2026-11-02T05:00:00.088-08:00" },
+      { __typename: "BlogTopicMessage", id: "message:9999999", subject: "Other article", postTime: "2025-01-01T00:00:00Z" },
+    ] })}</script></head><body><main>
+      <div class="styles_lia-g-message-body-blog">${"Official article content. ".repeat(10)}</div>
+    </main></body></html>`;
+  const result = await fetchSource(articleUrl, {
+    fetch: async () => ({
+      ok: true, status: 200, headers: { get: () => "text/html" }, text: async () => html,
+    }),
+  });
+  assert.match(result.text, /TechCommunity article postTime metadata: 2026-11-02T05:00:00\.088-08:00/);
+  assert.match(result.text, /TechCommunity article ID: 4569460/);
+  assert.doesNotMatch(result.text, /2025-01-01|Other article/);
+});
+
 test("evidence fetch retries a timed-out response body and transient HTTP errors", async () => {
   let calls = 0;
   const waits = [];
