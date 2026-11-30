@@ -6,6 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const { SECTION_HEADERS, SOURCES, AKS_COMMUNITY_PATTERNS } = require("./config");
+const { documentationSelection } = require("./learn-docs");
 
 class NewsletterGenerator {
   constructor(year, month, collectedDir = "collected", outputDir = "newsletters") {
@@ -161,11 +162,21 @@ class NewsletterGenerator {
         lines.push("No documentation updates are listed in this section.\n");
       }
     } else {
-      if (this.data.metadata?.documentationCoverage) {
-        lines.push("This section lists pages by their Learn update dates, without classifying technical changes versus editorial edits.\n");
-      }
-      docs.forEach((item) => {
-        if (item.source === "Microsoft Learn") {
+      const learn = docs.filter(item => item.source === "Microsoft Learn");
+      const groups = documentationSelection(learn);
+      if (learn.length) {
+        lines.push("Highlights below describe reviewed differences in documentation, not feature launches. Comparisons may span more than this month.\n");
+        lines.push("Pages classified by the collector as editorial or unchanged are excluded from highlights.\n");
+        lines.push("### Reviewed technical changes\n");
+        if (!groups.technical.length) lines.push("No technical changes have sufficient reviewed historical evidence for this section.\n");
+        for (const item of groups.technical) {
+          lines.push(this._formatEntry({ ...item, summary: item.changeReview.summary, summaryIsMetadata: false }));
+          const comparison = item.contentComparison;
+          lines.push(`Compared with the [baseline documentation](${comparison.baselineEvidenceUrl}) observed on ${comparison.baselineObservedAt.slice(0, 10)}. This interval does not establish when the product changed.\n`);
+        }
+        lines.push(`<details>\n<summary>Updated pages not yet classified (${groups.unclassified.length})</summary>\n`);
+        lines.push("These pages have update metadata in the edition month, but insufficient reviewed history to distinguish technical changes from editorial edits.\n");
+        for (const item of groups.unclassified) {
           const date = new Date(item.date);
           if (!Number.isFinite(date.getTime())) throw new Error(`Invalid Learn update date: ${item.url}`);
           const label = date.toLocaleDateString("en-US", {
@@ -175,9 +186,12 @@ class NewsletterGenerator {
             ...item, summary: `Learn page metadata (updated_at): ${label}.`,
             summaryIsMetadata: false,
           }));
-        } else {
-          lines.push(this._formatEntry(item));
+          lines.push("");
         }
+        lines.push("</details>\n");
+      }
+      docs.filter(item => item.source !== "Microsoft Learn").forEach((item) => {
+        lines.push(this._formatEntry(item));
         lines.push(""); // blank line between entries for readability
       });
     }

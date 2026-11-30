@@ -19,6 +19,7 @@ const { ContentCollector } = require("./collector");
 const { NewsletterGenerator } = require("./generator");
 const { NewsletterPolisher } = require("./polisher");
 const { verifyNewsletter, FactualReviewBlockedError } = require("./fact-check");
+const { reviewDocumentationChanges } = require("./learn-docs");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -128,6 +129,13 @@ async function main() {
 
   // Phase 2: Generate draft
   if (!polishOnly) {
+    if (!noPolish) {
+      const collectedPath = path.join("collected", `${year}-${String(month).padStart(2, "0")}.json`);
+      const data = JSON.parse(fs.readFileSync(collectedPath, "utf8"));
+      await reviewDocumentationChanges(data.aks_docs_commits || [], { model: process.env.COPILOT_MODEL || "" });
+      data.metadata.documentationListingMode = "reviewed-content";
+      fs.writeFileSync(collectedPath, JSON.stringify(data, null, 2), "utf8");
+    }
     const generator = new NewsletterGenerator(year, month);
     const content = generator.generate();
     generator.save(content);

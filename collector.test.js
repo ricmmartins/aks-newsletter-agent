@@ -8,6 +8,7 @@ const { NewsletterPolisher } = require("./polisher");
 const {
   collectLearnDocumentation, collectDocumentationHistory, documentationUrls,
   documentationPage, digestCandidates,
+  comparePages, reviewDocumentationChanges, documentationSelection,
 } = require("./learn-docs");
 
 function learnPage(title, updatedAt, notice = "") {
@@ -16,6 +17,53 @@ function learnPage(title, updatedAt, notice = "") {
     <meta name="description" content="An official description."></head>
     <body><main><div class="content"><h1>${title}</h1><p>${notice}</p></div></main></body></html>`;
 }
+
+test("Learn extraction includes title and body in separate content containers and rejects old title-only baselines", () => {
+  const url = "https://learn.microsoft.com/en-us/azure/aks/sandbox";
+  const html = learnPage("Sandbox", "2026-11-23")
+    .replace("</main>", '<div class="content"><p>The cluster requires network isolation.</p><pre>az aks update --enable-feature</pre></div></main>');
+  const page = documentationPage(url, html);
+  assert.match(page.content, /Sandbox.*requires network isolation/);
+  assert.ok(page.blocks.includes("az aks update --enable-feature"));
+  const old = { ...page };
+  delete old.extractionVersion;
+  assert.equal(comparePages(page, old, "2026-10-01", "stored-documentation-snapshot"), null);
+});
+
+test("reviewed documentation selection excludes editorial and unchanged pages and keeps unknown pages separate", async () => {
+  const url = "https://learn.microsoft.com/en-us/azure/aks/sandbox";
+  const old = documentationPage(url, learnPage("Sandbox", "2026-10-20", "This cluster requires a public endpoint for every deployment."));
+  const current = documentationPage(url, learnPage("Sandbox", "2026-11-23", "This cluster requires a private endpoint for every deployment."));
+  const comparison = comparePages(current, old, "2026-10-20", `https://web.archive.org/web/20261020120000id_/${url}`);
+  const technical = { title: "Sandbox", url, date: current.updatedAt, source: "Microsoft Learn", contentComparison: comparison };
+  const editorial = { ...technical, url: `${url}-editorial` };
+  const unchanged = { ...technical, url: `${url}-unchanged`, contentComparison: comparePages(old, old, "2026-10-20", comparison.baselineEvidenceUrl) };
+  const unknown = { ...technical, url: `${url}-unknown`, contentComparison: undefined };
+  await reviewDocumentationChanges([technical, editorial], { callCopilot: async () => JSON.stringify([
+    { id: 0, category: "technical", summary: "The documented endpoint requirement changed from public to private.", quotes: [
+      { side: "added", text: comparison.added[0] }, { side: "removed", text: comparison.removed[0] },
+    ] },
+    { id: 1, category: "editorial", summary: "Editorial wording.", quotes: [
+      { side: "added", text: comparison.added[0] }, { side: "removed", text: comparison.removed[0] },
+    ] },
+  ]) });
+  const groups = documentationSelection([technical, editorial, unchanged, unknown]);
+  assert.deepEqual(Object.values(groups).map(items => items.length), [1, 1, 1, 1]);
+  const generator = new NewsletterGenerator(2026, 11);
+  generator.data = { aks_docs_commits: [technical, editorial, unchanged, unknown] };
+  const section = generator.generateDocumentationUpdates();
+  assert.match(section, /documented endpoint requirement changed from public to private/);
+  assert.match(section, /observed on 2026-10-20/);
+  assert.match(section, /Updated pages not yet classified \(1\)/);
+  assert.match(section, /classified by the collector as editorial or unchanged are excluded from highlights/);
+  assert.doesNotMatch(section, /sandbox-editorial|sandbox-unchanged/);
+  assert.ok(section.indexOf(unknown.url) > section.indexOf("<details>"));
+  technical.contentComparison = { ...comparison, currentContentHash: "changed-after-review" };
+  assert.equal(documentationSelection([technical]).unclassified.length, 1);
+  await assert.rejects(() => reviewDocumentationChanges([technical], { callCopilot: async () => JSON.stringify([
+    { id: 0, category: "technical", summary: "Invented summary.", quotes: [{ side: "added", text: "A fabricated long quotation not present in the input." }] },
+  ]) }), /lacks both sides|Invalid documentation diff quotation/);
+});
 
 test("Learn documentation collection deduplicates AKS pages and ignores external services", async () => {
   const toc = { items: [
@@ -67,12 +115,14 @@ test("documentation notices require a previous page observation and retain effec
     : { text: async () => learnPage("Operational requirements", "2026-11-23", notice) };
   const baseline = await collectLearnDocumentation(request, () => true);
   assert.equal(baseline.behavioral.length, 0);
-  const changed = await collectLearnDocumentation(request, () => true, { pages: [{ url, notices: [] }] });
+  const changed = await collectLearnDocumentation(request, () => true, { pages: [{ url, notices: [], extractionVersion: 2 }] });
   assert.equal(changed.behavioral.length, 1);
   assert.match(changed.behavioral[0].summary, /June 1, 2027/);
   assert.match(changed.behavioral[0].comparisonContext, /do not infer that the behavior began this month/);
   const unchanged = await collectLearnDocumentation(request, () => true, baseline.snapshot);
   assert.equal(unchanged.behavioral.length, 0);
+  const incomplete = await collectLearnDocumentation(request, () => true, { pages: [{ url, notices: [] }] });
+  assert.equal(incomplete.behavioral.length, 0);
 });
 
 test("collector persists documentation snapshots without requesting GitHub", async t => {
