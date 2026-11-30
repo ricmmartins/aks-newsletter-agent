@@ -198,7 +198,7 @@ The report at `collected/YYYY-MM.verification.json` contains both reviews, fetch
 
 Source fetches retry temporary connection failures, timeouts, HTTP 429, and server errors up to three times. If verification still fails, the runner reports the source URL and keeps the polished text as `collected/YYYY-MM.candidate.md`, separate from the original draft. The monthly workflow uploads that candidate, collected data, and draft as an artifact even when the run fails. The candidate is unverified and must not be published without a successful recheck.
 
-TechCommunity evidence uses the article body rather than surrounding page content and allows up to 48,000 characters for longer engineering articles. Longer sources remain explicitly marked as truncated; the factual gate is unchanged.
+TechCommunity evidence uses the article body rather than surrounding page content and allows up to 48,000 characters for longer engineering articles. Its ISO publication timestamp is extracted from the page's embedded article metadata, matching the linked numeric article ID rather than unrelated messages. Longer sources remain explicitly marked as truncated; the factual gate is unchanged.
 
 YouTube evidence comes from the configured channels' official feeds, matched by video ID. The feeds contain only recent videos; if an older video is no longer present, verification stops for manual source review.
 

@@ -77,6 +77,30 @@ function youtubeVideoId(value) {
   return id;
 }
 
+function techCommunityPublication($, url) {
+  if (new URL(url).hostname !== "techcommunity.microsoft.com") return [];
+  const id = new URL(url).pathname.match(/\/(\d+)\/?$/)?.[1];
+  const embedded = $("#__NEXT_DATA__").text();
+  if (!id || !embedded) return [];
+  const matches = [];
+  function visit(node) {
+    if (!node || typeof node !== "object") return;
+    if (node.__typename === "BlogTopicMessage" && node.id === `message:${id}`) matches.push(node);
+    for (const value of Object.values(node)) if (value && typeof value === "object") visit(value);
+  }
+  visit(JSON.parse(embedded));
+  const dates = new Set(matches.map(node => node.postTime));
+  if (!matches.length) return [];
+  if (dates.size !== 1 || !Number.isFinite(Date.parse(matches[0].postTime))) {
+    throw new Error(`Inconsistent TechCommunity publication metadata: ${url}`);
+  }
+  return [
+    `TechCommunity article ID: ${id}`,
+    `TechCommunity article title metadata: ${matches[0].subject || ""}`,
+    `TechCommunity article postTime metadata: ${matches[0].postTime}`,
+  ];
+}
+
 async function fetchEvidence(value, options = {}) {
   const requestedUrl = sourceUrl(value);
   const videoId = options.youtubeFeedVideoId ? null : youtubeVideoId(requestedUrl);
@@ -183,6 +207,7 @@ async function fetchEvidence(value, options = {}) {
       const published = $('meta[property="article:published_time"]').first().attr("content")?.trim();
       const documentationUpdated = $('meta[name="updated_at"]').first().attr("content")?.trim();
       const editorialDate = $('meta[name="ms.date"]').first().attr("content")?.trim();
+      const publicationMetadata = techCommunityPublication($, url);
       $("script,style,nav,header,footer,noscript").remove();
       const article = new URL(url).hostname === "techcommunity.microsoft.com"
         ? $('[class*="lia-g-message-body-blog"]').first() : null;
@@ -194,6 +219,7 @@ async function fetchEvidence(value, options = {}) {
         published && `Article published time metadata: ${published}`,
         documentationUpdated && `Documentation updated_at metadata: ${documentationUpdated}`,
         editorialDate && `Documentation editorial ms.date metadata: ${editorialDate}`,
+        ...publicationMetadata,
         pageText,
       ].filter(Boolean).join("\n");
     }
