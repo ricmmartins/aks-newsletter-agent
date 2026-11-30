@@ -35,6 +35,29 @@ test("two separate passes must cover the entire text and quotes must match fetch
   assert.equal(report.status, "passed");
 });
 
+test("factual review runs at most two batches concurrently without mixing passes or reordering units", async () => {
+  const text = Array.from({ length: 13 }, (_, index) => `* **[Item ${index}](${url})**: A sourced claim.`).join("\n\n");
+  let active = 0;
+  let maximum = 0;
+  let calls = 0;
+  const report = await verifyNewsletter(text, collected, {
+    fetchEvidence,
+    callCopilot: async messages => {
+      const pass = messages[0].content.includes("Independently challenge") ? 2 : 1;
+      assert.equal(pass, calls < 3 ? 1 : 2);
+      calls++;
+      maximum = Math.max(maximum, ++active);
+      await new Promise(resolve => setImmediate(resolve));
+      active--;
+      return JSON.stringify(supported(JSON.parse(messages[1].content).units));
+    },
+  });
+  assert.equal(calls, 6);
+  assert.equal(maximum, 2);
+  assert.equal(active, 0);
+  for (const pass of report.reviews) assert.deepEqual(pass.map(unit => unit.id), unitsFromMarkdown(text).map(unit => unit.id));
+});
+
 test("unavailable evidence, unsupported claims, invalid JSON, and a failed second review block approval", async () => {
   await assert.rejects(verifyNewsletter(content, collected, {
     fetchEvidence: async () => { throw new Error("HTTP 403"); },
@@ -492,6 +515,34 @@ test("Learn evidence retains both publication and editorial dates without treati
   });
   assert.match(result.text, /Documentation updated_at metadata: 2026-11-23T23:09:00Z/);
   assert.match(result.text, /Documentation editorial ms.date metadata: 2026-11-18/);
+});
+
+test("TechCommunity empty HTTP 200 pages are retried without accepting missing evidence", async () => {
+  const articleUrl = "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/ct-p/4574649";
+  let requests = 0;
+  const article = "Detailed configuration examples. ".repeat(10);
+  const result = await fetchSource(articleUrl, {
+    sleep: async () => {},
+    fetch: async () => ({
+      ok: true, status: 200, headers: { get: () => "text/html" },
+      text: async () => ++requests === 1 ? "<html><body><main></main></body></html>" :
+        `<html><body><main><div class="lia-g-message-body-blog">${article}</div></main></body></html>`,
+    }),
+  });
+  assert.equal(requests, 2);
+  assert.ok(result.text.includes(article.trim()));
+  requests = 0;
+  await assert.rejects(() => fetchSource(articleUrl, {
+    sleep: async () => {},
+    fetch: async () => {
+      requests++;
+      return {
+        ok: true, status: 200, headers: { get: () => "text/html" },
+        text: async () => "<html><body><main></main></body></html>",
+      };
+    },
+  }), /Insufficient readable source evidence/);
+  assert.equal(requests, 3);
 });
 
 test("long TechCommunity evidence retains the complete article without unrelated page content", async () => {

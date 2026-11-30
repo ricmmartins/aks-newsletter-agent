@@ -142,7 +142,21 @@ async function fetchEvidence(value, options = {}) {
         if (!response.ok && !(response.status >= 300 && response.status < 400)) {
           throw new Error(`Evidence unavailable (HTTP ${response.status})`);
         }
-        if (response.ok) body = await response.text();
+        if (response.ok) {
+          body = await response.text();
+          if (new URL(url).hostname === "techcommunity.microsoft.com" &&
+              (response.headers.get("content-type") || "").includes("html")) {
+            const $ = cheerio.load(body);
+            $("script,style,nav,header,footer,noscript").remove();
+            const article = $('[class*="lia-g-message-body-blog"]').first();
+            const pageText = normalize((article.length ? article : $("main").length ? $("main") : $("body")).text());
+            if (pageText.length < 100) {
+              const error = new Error(`Insufficient readable source evidence: ${url}`);
+              error.transient = true;
+              throw error;
+            }
+          }
+        }
         break;
       } catch (error) {
         const timedOut = signal.aborted;
@@ -412,8 +426,7 @@ async function verifyNewsletter(content, collected, options = {}) {
     // Each pass sees original sources and content, never the other pass's conclusions.
     const pass = [];
     const failures = [];
-    for (let offset = 0; offset < units.length; offset += 6) {
-      const batch = units.slice(offset, offset + 6);
+    const reviewBatch = async batch => {
       const relatedUrls = new Set((collected.aks_releases || []).map(item => item.url).filter(Boolean).map(sourceUrl));
       for (const unit of batch) {
         for (const match of unit.text.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) relatedUrls.add(sourceUrl(match[1]));
@@ -474,9 +487,7 @@ Explicit statements in fetched official source titles and publication metadata a
               batchFailures.push({ ...error.failures[0], sources: evidence });
             }
           }
-          failures.push(...batchFailures);
-          pass.push(...review);
-          break;
+          return { review, failures: batchFailures };
         } catch (error) {
           if (!(error instanceof FactualReviewInvalidError)) throw error;
           if (attempt === 2) {
@@ -487,6 +498,15 @@ Explicit statements in fetched official source titles and publication metadata a
           messages.push({ role: "user", content: `The previous review was invalid: ${error.message}. Invalid citation details (data): ${JSON.stringify(error.detail)}. Review the same units again. Copy each quotation exactly from the indicated supplied source; do not infer missing evidence.` });
         }
       }
+    };
+    for (let offset = 0; offset < units.length; offset += 12) {
+      const batches = [units.slice(offset, offset + 6), units.slice(offset + 6, offset + 12)]
+        .filter(batch => batch.length);
+      for (const result of await Promise.all(batches.map(reviewBatch))) {
+        failures.push(...result.failures);
+        pass.push(...result.review);
+      }
+      console.log(`Factual review ${reviews.length + 1}/2: ${Math.min(offset + 12, units.length)}/${units.length} units checked.`);
     }
     if (failures.length) throw new FactualReviewBlockedError(failures);
     reviews.push(pass);
