@@ -198,6 +198,8 @@ The report at `collected/YYYY-MM.verification.json` contains both reviews, fetch
 
 Source fetches retry temporary connection failures, timeouts, HTTP 429, and server errors up to three times. If verification still fails, the runner reports the source URL and keeps the polished text as `collected/YYYY-MM.candidate.md`, separate from the original draft. The monthly workflow uploads that candidate, collected data, and draft as an artifact even when the run fails. The candidate is unverified and must not be published without a successful recheck.
 
+TechCommunity evidence uses the article body rather than surrounding page content and allows up to 48,000 characters for longer engineering articles. Longer sources remain explicitly marked as truncated; the factual gate is unchanged.
+
 YouTube evidence comes from the configured channels' official feeds, matched by video ID. The feeds contain only recent videos; if an older video is no longer present, verification stops for manual source review.
 
 **Historical editions through October 2026 are not retroactively certified.** Only their exact archived text, pinned by SHA-256 in `fact-check.js`, can be rebuilt without reports. Any change to that text requires verification, as does adding any edition outside the pinned archive. Run `--verify-only` to review archived text explicitly. A report, once present, must match even for a historical edition.

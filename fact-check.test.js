@@ -375,6 +375,25 @@ test("Learn evidence retains both publication and editorial dates without treati
   assert.match(result.text, /Documentation editorial ms.date metadata: 2026-11-18/);
 });
 
+test("long TechCommunity evidence retains the complete article without unrelated page content", async () => {
+  const articleUrl = "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/ct-p/4574649";
+  const result = await fetchSource(articleUrl, {
+    fetch: async () => ({
+      ok: true, status: 200, headers: { get: () => "text/html" },
+      text: async () => `<html><head><title>Private AKS runner design</title></head><body><main>
+        <aside>${"Unrelated page content. ".repeat(3000)}</aside>
+        <div class="styles_lia-g-message-body-blog"><p>${"Detailed configuration examples. ".repeat(1000)}</p>
+          <p>The examples do not establish a validated deployment.</p></div>
+        </main></body></html>`,
+    }),
+  });
+  assert.ok(result.text.length > 24000);
+  assert.ok(result.text.length <= 48000);
+  assert.equal(result.truncated, false);
+  assert.match(result.text, /The examples do not establish a validated deployment\./);
+  assert.doesNotMatch(result.text, /Unrelated page content/);
+});
+
 test("evidence fetch retries a timed-out response body and transient HTTP errors", async () => {
   let calls = 0;
   const waits = [];

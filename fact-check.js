@@ -135,6 +135,7 @@ async function fetchEvidence(value, options = {}) {
     }
     const type = response.headers.get("content-type") || "";
     let text = body;
+    let evidenceLimit = 24000;
     const azureUpdateId = url.match(/\/releasecommunications\/api\/v2\/azure\/rss\/(\d+)$/i)?.[1];
     if (azureUpdateId && !type.includes("xml") && !type.includes("rss")) {
       throw new Error(`Official Azure Updates feed returned an unexpected content type: ${url} (${type || "unknown"})`);
@@ -183,7 +184,10 @@ async function fetchEvidence(value, options = {}) {
       const documentationUpdated = $('meta[name="updated_at"]').first().attr("content")?.trim();
       const editorialDate = $('meta[name="ms.date"]').first().attr("content")?.trim();
       $("script,style,nav,header,footer,noscript").remove();
-      const pageText = normalize(($("main").length ? $("main") : $("body")).text());
+      const article = new URL(url).hostname === "techcommunity.microsoft.com"
+        ? $('[class*="lia-g-message-body-blog"]').first() : null;
+      if (article?.length) evidenceLimit = 48000;
+      const pageText = normalize((article?.length ? article : $("main").length ? $("main") : $("body")).text());
       if (pageText.length < 100) throw new Error(`Insufficient readable source evidence: ${url}`);
       text = [
         pageTitle && `Page title: ${pageTitle}`,
@@ -196,7 +200,7 @@ async function fetchEvidence(value, options = {}) {
     text = normalize(text);
     if (text.length < 100) throw new Error(`Insufficient readable source evidence: ${url}`);
     // Reviewers must mark claims outside this excerpt as uncertain, never infer them.
-    return { url, text: text.slice(0, 24000), truncated: text.length > 24000, fetchedAt: new Date().toISOString() };
+    return { url, text: text.slice(0, evidenceLimit), truncated: text.length > evidenceLimit, fetchedAt: new Date().toISOString() };
   }
   throw new Error(`Too many evidence redirects: ${value}`);
 }
