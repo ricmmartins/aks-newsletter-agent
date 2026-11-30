@@ -371,6 +371,24 @@ test("documentation selection evidence is bound to the collected classification 
   assert.throws(() => assertVerified(content, "2026-10", root), /invalid edition summary/);
 });
 
+test("collapsed documentation counts come from the complete rendered list and mismatches block verification", async () => {
+  const links = Array.from({ length: 8 }, (_, index) =>
+    `* **[Page ${index}](https://learn.microsoft.com/en-us/azure/aks/page-${index})**: Documentation metadata.`);
+  const text = `<details>\n<summary>Updated pages not yet classified (8)</summary>\n\n${links.join("\n\n")}\n\n</details>`;
+  const data = { ...collected, metadata: { ...collected.metadata, documentationListingMode: "reviewed-content" } };
+  await verifyNewsletter(text, data, {
+    fetchEvidence,
+    callCopilot: async messages => {
+      const input = JSON.parse(messages[1].content);
+      const summary = input.sources.find(source => source.id === "edition");
+      assert.match(summary.text, /Rendered unclassified documentation list: 8 unique linked pages/);
+      assert.match(summary.text, /https:\/\/learn.microsoft.com\/en-us\/azure\/aks\/page-7/);
+      return JSON.stringify(supported(input.units));
+    },
+  });
+  await assert.rejects(verifyNewsletter(text.replace("classified (8)", "classified (7)"), data), /count does not match/);
+});
+
 test("historical evidence is restricted to fixed Learn AKS captures and cannot redirect to current content", async () => {
   const archived = "https://web.archive.org/web/20261020120000id_/https://learn.microsoft.com/en-us/azure/aks/sandbox";
   const result = await fetchSource(archived, {
