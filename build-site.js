@@ -674,7 +674,7 @@ function buildEditionPage(edition, prevEdition, nextEdition) {
   const edUrl = `${SITE_URL}/${edition.year}/${edition.slug}.html`;
 
   // Add IDs to h2 headings for TOC anchoring
-  let html = marked.parse(md);
+  let html = marked.parse(md).replace(/\r?\nDocumentation review date \(ms\.date\): \d{4}-\d{2}-\d{2}\./g, "");
   for (const entry of toc) {
     // Match both raw & and HTML &amp; in rendered output
     const escapedName = entry.name

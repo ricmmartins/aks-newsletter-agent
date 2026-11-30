@@ -40,7 +40,7 @@ test("all edition URLs retain article content, working TOCs, and subscription fo
     assert.equal(page("main .footer-links").length, 1, file);
     assert.ok(page("article.edition-content").text().length > 500, file);
     const source = fs.readFileSync(path.join(__dirname, "newsletters", file.replace(/\.html$/, ".md")), "utf8");
-    const original = cheerio.load(marked.parse(source));
+    const original = cheerio.load(marked.parse(source.replace(/Documentation review date \(ms\.date\): \d{4}-\d{2}-\d{2}\.\r?\n?/g, "")));
     original("h1").remove();
     const normalize = text => text.replace(/\s+/g, " ").trim();
     assert.ok(normalize(page("article.edition-content").text()).startsWith(normalize(original("body").text())), `Changed newsletter content in ${file}`);
@@ -53,6 +53,13 @@ test("all edition URLs retain article content, working TOCs, and subscription fo
     assert.equal(page(".share-btn").length, 3);
     assert.ok(!page.text().includes("[NEEDS DESCRIPTION]"));
   });
+});
+
+test("documentation review dates stay in verified Markdown but are omitted from rendered pages", () => {
+  const source = fs.readFileSync(path.join(__dirname, "newsletters", "2026", "2026-11.md"), "utf8");
+  const page = cheerio.load(fs.readFileSync(path.join(docs, "2026", "2026-11.html"), "utf8"));
+  assert.match(source, /Documentation review date \(ms\.date\): 2026-11-\d{2}\./);
+  assert.doesNotMatch(page("article.edition-content").text(), /Documentation review date \(ms\.date\):/);
 });
 
 test("home retains accessible search, filters, RSS, and embedded theme styling", () => {

@@ -167,7 +167,6 @@ class NewsletterGenerator {
         lines.push(`These articles have an editorial ms.date in ${this.monthName} ${this.year}. Summaries describe current documentation, not features launched this month.\n`);
         for (const item of groups.eligible) {
           lines.push(this._formatEntry({ ...item, summary: item.contentReview.summary, summaryIsMetadata: false }));
-          lines.push(`Documentation review date (ms.date): ${editorialDate(item.editorialDate)}.\n`);
         }
       } else {
         lines.push(`No documentation articles qualified for this section with a reviewed summary and an editorial ms.date in ${this.monthName} ${this.year}.\n`);
