@@ -83,7 +83,8 @@ test("documentation publication uses ms.date and current summaries, never old co
   generator.data = { aks_docs_commits: [...updates, { ...current, url: `${url}-unknown`, contentReview: undefined }] };
   const section = generator.generateDocumentationUpdates();
   assert.match(section, /private endpoint requirement/);
-  assert.match(section, /review date \(ms.date\): 2026-11-05/);
+  assert.match(section, /editorial ms\.date in November 2026/);
+  assert.doesNotMatch(section, /Documentation review date \(ms\.date\):/);
   assert.doesNotMatch(section, /sandbox-old|sandbox-invalid|sandbox-missing|sandbox-unknown|<details>|baseline|2026-10-31/);
   current.editorialDate = "2026-11-06";
   assert.equal(documentationPublication([current], edition).eligible.length, 0);
