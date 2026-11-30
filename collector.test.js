@@ -231,6 +231,21 @@ test("documentation section reports unavailable tracking instead of claiming no 
   assert.doesNotMatch(section, /No documentation updates were identified/);
 });
 
+test("video entries distinguish YouTube publication dates from earlier session titles", () => {
+  const generator = new NewsletterGenerator(2026, 11);
+  generator.data = { youtube: [{
+    title: "AKS Community Calls - October Announcements",
+    url: "https://www.youtube.com/watch?v=LtRXFKXGJBQ",
+    date: "2026-11-24T12:00:07+00:00",
+    summary: "An October community call about platform-initiated upgrades.",
+  }] };
+  const section = generator.generateWatchLearn();
+  assert.match(section, /October Announcements/);
+  assert.match(section, /Published on YouTube: November 24, 2026\. The recording may cover an earlier session\./);
+  generator.data.youtube[0].date = "invalid";
+  assert.throws(() => generator.generateWatchLearn(), /Invalid video publication date/);
+});
+
 test("intro highlights selected Azure Updates without claiming monthly totals or inferring status transitions", () => {
   const generator = new NewsletterGenerator(2026, 11);
   generator.data = {

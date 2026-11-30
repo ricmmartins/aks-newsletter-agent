@@ -337,6 +337,13 @@ class NewsletterGenerator {
     } else {
       videos.forEach((item) => {
         lines.push(this._formatEntry(item));
+        if (item.date) {
+          if (!Number.isFinite(Date.parse(item.date))) throw new Error(`Invalid video publication date: ${item.url}`);
+          const published = new Date(item.date).toLocaleDateString("en-US", {
+            year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+          });
+          lines.push(`\nPublished on YouTube: ${published}. The recording may cover an earlier session.`);
+        }
         lines.push(""); // blank line between entries
       });
     }

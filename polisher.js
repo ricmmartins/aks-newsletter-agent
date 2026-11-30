@@ -70,6 +70,7 @@ ${reference || "Reference edition not available. Follow the instructions above s
 - Explain "what changed" and "why it matters" only when the source provides those details
 - Match the tone and structure of the reference edition exactly
 - Keep ALL legitimate links — do not drop real content
+- Preserve YouTube publication dates and distinguish them from the session month in the title; an October recording published in November belongs to November's publication window
 - Remove &nbsp; HTML entities and clean up formatting
 - Remove the [NEEDS DESCRIPTION] markers from the final output
 
@@ -132,6 +133,7 @@ RULES:
 - **NEVER merge two items into one.** Each entry with a unique URL stays separate.
 - The fixed AKS Releases and Public Roadmap reference links are valid without descriptions; preserve them unchanged.
 - You may shorten the title but the URL in parentheses must remain unchanged.
+- Preserve YouTube publication dates and distinguish them from the session month in the title; do not present an earlier session as having taken place in the publication month.
 - Be technical, not marketing
 - A release-note "Features" heading is NOT proof of general availability. Never infer a new GA transition from existing availability, documentation changes, or a new subfeature.
 - Preserve the scope of each announcement: improvements to NAP do not mean NAP itself just became GA. Only assert a GA transition explicitly supported by the source.
@@ -201,7 +203,7 @@ Return ONLY the polished section content in Markdown. No commentary.`;
       },
       "Watch & Learn": () => {
         const vids = collectedData?.youtube || [];
-        return vids.map((v) => `- ${v.title}: ${(v.summary || "").slice(0, 200)}`).join("\n");
+        return vids.map((v) => `- ${v.title}: ${(v.summary || "").slice(0, 200)} | YouTube publication date: ${v.date || "unknown"}`).join("\n");
       },
       "Releases": () => {
         const rels = collectedData?.aks_releases || [];
@@ -276,7 +278,7 @@ Return ONLY the polished section content in Markdown. No commentary.`;
     if (data.youtube?.length) {
       sections.push("\n### YouTube Videos");
       for (const item of data.youtube) {
-        sections.push(`- ${item.title}: ${(item.summary || "").slice(0, 300)} | URL: ${item.url || ""}`);
+        sections.push(`- ${item.title}: ${(item.summary || "").slice(0, 300)} | YouTube publication date: ${item.date || "unknown"} | URL: ${item.url || ""}`);
       }
     }
 
