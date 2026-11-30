@@ -165,7 +165,7 @@ Fetches and filters content from all sources for the **full calendar month** (1s
 | AKS Engineering Blog | RSS/HTML scraping |
 | Azure Updates (AKS) | Microsoft Release Communications API |
 | AKS GitHub Releases | GitHub API |
-| AKS Docs Changes | Unavailable: former public source is no longer accessible; no public Learn documentation-change catalog exists |
+| AKS Docs Changes | Public Microsoft Learn AKS index and page metadata; weekly public digests and archived pages provide supplemental discovery and comparisons |
 | AKS Public Roadmap | GitHub Projects API |
 | TechCommunity Blogs | Direct blog pages (6 blogs) + GraphQL search API |
 | TechCommunity Search | GraphQL API with Bearer token capture (Puppeteer) |
@@ -175,24 +175,30 @@ Fetches and filters content from all sources for the **full calendar month** (1s
 - Release-note `Features` entries require explicit GA wording before entering the GA section. Other enhancements are covered under Behavioral Changes; nested capabilities and reference links stay attached to their parent feature.
 - Azure Update links are checked against the official Microsoft Release Communications RSS record, which supplies the announcement title, lifecycle status, publication date, and description.
 - Blog discovery uses Tavily Search with exact publication-date filtering when `TAVILY_API_KEY` is configured. Without the key or if Tavily is unavailable, the collector falls back to Bing HTML search. Search results are candidates; factual verification still checks their original sources.
-- AKS documentation-change tracking is explicitly marked unavailable rather than calling the retired public GitHub source or claiming no changes occurred
+- Documentation collection reads the public Learn AKS `toc.json`, deduplicates canonical URLs, and lists all pages whose `updated_at` falls in the target month. Publication dates and editorial `ms.date` values do not establish a new feature, technical change, or effective date.
+- The [PixelRobots weekly archive](https://pixelrobots.co.uk/category/weekly-docs-updates/) supplies supplemental candidates, including pages absent from the index. Its AI summaries and detection dates are discovery hints, never factual evidence. Every discovered page is fetched from Learn before inclusion.
+- Full article content, hashes, and operational notices are saved in `collected/YYYY-MM.docs-snapshot.json`. A previous-month snapshot observed before the target month can establish content differences. When no usable snapshot exists, tracked candidates are checked for public Wayback captures from before the month began. Missing or later captures cannot establish a monthly change. Comparisons record added and removed blocks, not automatic feature announcements; technical versus editorial significance still requires review of both versions.
+- Indexed-page failures and supplemental-history failures are recorded separately. The newsletter discloses partial index coverage; a missing archive is not treated as evidence that no changes occurred.
+- Dated operational notices from monthly AKS engineering articles supplement releases in Behavioral Changes. They retain future effective dates and may repeat earlier announcements; documentation notices require a prior observation before they are treated as newly observed wording.
 - TechCommunity search results with missing, truncated, or HTML-contaminated snippets are enriched from the matching article body before polishing
 - TechCommunity search uses the internal GraphQL API (`MessageSearch` operation) to capture all results (not just the first 10)
 - YouTube scraper parses the `ytInitialData` JSON embedded in page HTML, pairing video IDs with titles reliably
 - All sources are filtered to the target calendar month window
 - `GITHUB_TOKEN` is supported to avoid API rate limits
 
-Output: `collected/<YYYY-MM>.json`
+Output: `collected/<YYYY-MM>.json` and `collected/<YYYY-MM>.docs-snapshot.json`
 
 ### Factual publication gate
 
 After polishing, the runner fetches the linked sources again and runs two separate Copilot reviews. Each pass checks every text block, including headings, the introduction, and closing, against fetched evidence. It must identify factual claims and quote their supporting sources. The second pass does not see the first pass's answers. Missing sources, uncertain claims, contradictions, malformed reviews, or quotations absent from the source stop the run before the polished content is saved or the monthly PR is created. Edition labels and item counts use a deterministic summary derived from the target metadata and Markdown; that summary cannot establish feature status or announcement dates.
 
-Unlinked summary prose is reviewed against all fetched sources so it can reflect the full edition. When a review rejects linked descriptions or plain introductory and closing paragraphs, the runner can make up to three source-grounded correction attempts, preserving each item's title and URL. Each corrected candidate must pass the quality gate and both complete factual reviews again. Invalid reviewer output is retried up to twice and is never accepted without valid quotations. Unsupported headings, persistently malformed reviews, unsafe edits, or exhausted attempts still block publication.
+Unlinked summary prose is reviewed against all fetched sources so it can reflect the full edition. To bound context for complete documentation listings, unrelated Learn excerpts are shortened in summary batches; batches reviewing those entries receive their full fetched excerpts, and the report retains all source excerpts. Truncated evidence cannot support claims outside its supplied text. Third-party discovery summaries are not supplied as factual evidence. When a review rejects linked descriptions or plain introductory and closing paragraphs, the runner can make up to three source-grounded correction attempts, preserving each item's title and URL. Each corrected candidate must pass the quality gate and both complete factual reviews again. Invalid reviewer output is retried up to twice and is never accepted without valid quotations. Unsupported headings, persistently malformed reviews, unsafe edits, or exhausted attempts still block publication.
 
 The report at `collected/YYYY-MM.verification.json` contains both reviews, fetched source excerpts, and a hash of the exact reviewed Markdown. Site builds and deployment reject new or modified editions without a matching report. Editing reviewed text invalidates its report. To verify an existing draft without rewriting it, run `node run.js YEAR MONTH --verify-only`. Starting a recheck replaces any prior approval with a pending report; an interrupted or failed check therefore blocks publication, even for archived text. Fetch failures must be investigated, not bypassed.
 
 Source fetches retry temporary connection failures, timeouts, HTTP 429, and server errors up to three times. If verification still fails, the runner reports the source URL and keeps the polished text as `collected/YYYY-MM.candidate.md`, separate from the original draft. The monthly workflow uploads that candidate, collected data, and draft as an artifact even when the run fails. The candidate is unverified and must not be published without a successful recheck.
+
+TechCommunity evidence uses the article body rather than surrounding page content and allows up to 48,000 characters for longer engineering articles. Longer sources remain explicitly marked as truncated; the factual gate is unchanged.
 
 YouTube evidence comes from the configured channels' official feeds, matched by video ID. The feeds contain only recent videos; if an older video is no longer present, verification stops for manual source review.
 

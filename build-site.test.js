@@ -99,6 +99,9 @@ test("edition menu follows section clicks, direct links, and manual scrolling", 
         for (const width of [1440, 390]) {
           await page.setViewport({ width, height: 900 });
           await page.goto(url);
+          assert.ok(await page.$$eval(".edition-content hr:has(+ h2)", rules =>
+            rules.length > 0 && rules.every(rule => getComputedStyle(rule).display === "none")
+          ));
           const ids = await page.$$eval(".toc-list a", links => links.map(link => link.dataset.section));
           for (const id of ids) {
             if (width === 390) await page.$eval(".toc", toc => { toc.open = true; });

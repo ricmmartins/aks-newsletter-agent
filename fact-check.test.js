@@ -90,6 +90,43 @@ test("unlinked summary prose is reviewed against all cited sources, not only Azu
   assert.equal(summaryReviews, 2);
 });
 
+test("large documentation listings bound summary evidence without losing linked evidence or report excerpts", async () => {
+  const secondUrl = "https://learn.microsoft.com/en-us/azure/aks/sandbox";
+  const sourceText = quote + " More official source text.".repeat(200);
+  const text = [
+    content,
+    ...Array.from({ length: 5 }, (_, index) => `* **[Item ${index}](${url})**: A supported topic.`),
+    "This edition includes documentation.",
+    `* **[Sandbox](${secondUrl})**: A supported topic.`,
+  ].join("\n\n");
+  let linkedBatches = 0;
+  let summaryBatches = 0;
+  const report = await verifyNewsletter(text, {
+    ...collected,
+    metadata: { ...collected.metadata, documentationHistory: { candidates: [{ summary: "Untrusted summary." }] } },
+    aks_docs_commits: [{ source: "Microsoft Learn", url }],
+  }, {
+    fetchEvidence: async requestedUrl => ({ url: requestedUrl, text: sourceText, fetchedAt: "2026-10-30T00:00:00Z" }),
+    callCopilot: async messages => {
+      const input = JSON.parse(messages[1].content);
+      assert.deepEqual(input.target, { year: 2026, month: 10 });
+      const source = input.sources.find(item => item.requestedUrl === url);
+      if (input.units.some(unit => unit.text.startsWith("This edition"))) {
+        summaryBatches++;
+        assert.equal(source.text.length, 1500);
+        assert.equal(source.truncated, true);
+      } else {
+        linkedBatches++;
+        assert.equal(source.text, sourceText);
+      }
+      return JSON.stringify(supported(input.units));
+    },
+  });
+  assert.equal(linkedBatches, 2);
+  assert.equal(summaryBatches, 2);
+  assert.equal(report.sources.find(source => source.requestedUrl === url).text, sourceText);
+});
+
 test("fabricated quotations trigger a bounded retry and never pass without valid evidence", async () => {
   let calls = 0;
   const report = await verifyNewsletter(content, collected, {
@@ -261,6 +298,24 @@ test("collector status evidence is limited to the recorded edition and checked a
   assert.throws(() => assertVerified(content, "2026-10", root), /invalid collector status/);
 });
 
+test("partial Learn coverage and the documentation listing method remain checked at publication", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "newsletter-learn-status-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, "collected"));
+  const data = { ...collected, metadata: {
+    ...collected.metadata, documentationUpdatesStatus: "partial", documentationCoverage: { status: "partial" },
+  } };
+  const report = await verifyNewsletter(content, data, {
+    fetchEvidence, callCopilot: async messages => JSON.stringify(supported(JSON.parse(messages[1].content).units)),
+  });
+  fs.writeFileSync(path.join(root, "collected", "2026-10.verification.json"), JSON.stringify(report));
+  fs.writeFileSync(path.join(root, "collected", "2026-10.json"), JSON.stringify(data));
+  assert.doesNotThrow(() => assertVerified(content, "2026-10", root));
+  data.metadata.documentationUpdatesStatus = "available";
+  fs.writeFileSync(path.join(root, "collected", "2026-10.json"), JSON.stringify(data));
+  assert.throws(() => assertVerified(content, "2026-10", root), /invalid collector status/);
+});
+
 test("only structural headings can be editorial and source/report metadata is checked", async t => {
   const heading = "## Preview Feature Announcements";
   const review = [{ id: "u1", verdict: "editorial", reason: "Structural heading.", claims: [] }];
@@ -304,6 +359,39 @@ test("HTML evidence retains source publication metadata removed with page header
   assert.match(result.text, /Article published time metadata: 2026-11-24T00:00:00\.000Z/);
   assert.match(result.text, /Article evidence/);
   assert.doesNotMatch(result.text, /Not article text/);
+});
+
+test("Learn evidence retains both publication and editorial dates without treating them as feature dates", async () => {
+  const result = await fetchSource(url, {
+    fetch: async () => ({
+      ok: true, status: 200, headers: { get: () => "text/html" },
+      text: async () => `<html><head><title>NAP documentation</title>
+        <meta name="updated_at" content="2026-11-23T23:09:00Z">
+        <meta name="ms.date" content="2026-11-18"></head>
+        <body><main>${"Official article content. ".repeat(10)}</main></body></html>`,
+    }),
+  });
+  assert.match(result.text, /Documentation updated_at metadata: 2026-11-23T23:09:00Z/);
+  assert.match(result.text, /Documentation editorial ms.date metadata: 2026-11-18/);
+});
+
+test("long TechCommunity evidence retains the complete article without unrelated page content", async () => {
+  const articleUrl = "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/ct-p/4574649";
+  const result = await fetchSource(articleUrl, {
+    fetch: async () => ({
+      ok: true, status: 200, headers: { get: () => "text/html" },
+      text: async () => `<html><head><title>Private AKS runner design</title></head><body><main>
+        <aside>${"Unrelated page content. ".repeat(3000)}</aside>
+        <div class="styles_lia-g-message-body-blog"><p>${"Detailed configuration examples. ".repeat(1000)}</p>
+          <p>The examples do not establish a validated deployment.</p></div>
+        </main></body></html>`,
+    }),
+  });
+  assert.ok(result.text.length > 24000);
+  assert.ok(result.text.length <= 48000);
+  assert.equal(result.truncated, false);
+  assert.match(result.text, /The examples do not establish a validated deployment\./);
+  assert.doesNotMatch(result.text, /Unrelated page content/);
 });
 
 test("evidence fetch retries a timed-out response body and transient HTTP errors", async () => {

@@ -8,6 +8,7 @@ const cheerio = require("cheerio");
 const fs = require("fs");
 const path = require("path");
 const { marked } = require("marked");
+const { collectLearnDocumentation, collectDocumentationHistory, documentationUpdate, operationalNotices } = require("./learn-docs");
 const {
   SOURCES,
   AKS_KEYWORDS,
@@ -204,9 +205,86 @@ class ContentCollector {
     console.log(`  ✓ Found ${this.collected.aks_releases.length} releases`);
   }
 
-  reportAKSDocChangesUnavailable() {
-    this.collected.metadata.documentationUpdatesStatus = "unavailable";
-    console.log("⚠ AKS documentation change tracking is unavailable; skipping the retired GitHub source.");
+  async collectAKSDocumentation() {
+    console.log("📡 Collecting AKS documentation from Microsoft Learn...");
+    const previousMonth = new Date(Date.UTC(this.year, this.month - 2, 1));
+    const previousSlug = `${previousMonth.getUTCFullYear()}-${String(previousMonth.getUTCMonth() + 1).padStart(2, "0")}`;
+    const previousPath = path.join(this.outputDir, `${previousSlug}.docs-snapshot.json`);
+    const storedPrevious = fs.existsSync(previousPath)
+      ? JSON.parse(fs.readFileSync(previousPath, "utf8")) : null;
+    if (storedPrevious && (!Array.isArray(storedPrevious.pages) ||
+        !Number.isFinite(Date.parse(storedPrevious.observedAt)) ||
+        storedPrevious.pages.some(page => !page || typeof page.url !== "string" ||
+          !Array.isArray(page.notices) || page.notices.some(notice => typeof notice !== "string")))) {
+      throw new Error(`Invalid documentation snapshot: ${previousPath}`);
+    }
+
+    const previous = storedPrevious && new Date(storedPrevious.observedAt) < this.windowStart
+      ? storedPrevious : null;
+    if (storedPrevious && !previous) {
+      console.warn("  ⚠ Previous snapshot was observed after the target month began; it cannot establish changes for this edition.");
+    }
+    const result = await collectLearnDocumentation(
+      (url) => this._safeFetch(url), (date) => this._isWithinWindow(date), previous
+    );
+    const history = await collectDocumentationHistory(
+      (url) => this._safeFetch(url), this.windowStart, this.windowEnd, result.snapshot, previous
+    );
+    const { discoveredPages, ...historyMetadata } = history;
+    this.collected.metadata.documentationHistory = historyMetadata;
+    result.snapshot.pages.push(...discoveredPages.map(({ excerpt, summary, ...page }) => page));
+    result.snapshot.pages.sort((a, b) => a.url.localeCompare(b.url));
+    result.updates.push(...discoveredPages.filter(page => this._isWithinWindow(page.updatedAt)).map(documentationUpdate));
+    result.updates.sort((a, b) => a.url.localeCompare(b.url));
+    result.coverage.supplementalPages = discoveredPages.length;
+    const comparisons = new Map(history.comparisons.map(item => [item.url, item]));
+    for (const update of result.updates) {
+      const comparison = comparisons.get(update.url);
+      if (comparison) update.contentComparison = comparison;
+    }
+    this.collected.aks_docs_commits = result.updates;
+    this.collected.behavioral_changes = [
+      ...(this.collected.behavioral_changes || []), ...result.behavioral,
+    ];
+    this.collected.metadata.documentationUpdatesStatus = result.coverage.status;
+    this.collected.metadata.documentationCoverage = result.coverage;
+    fs.mkdirSync(this.outputDir, { recursive: true });
+    const slug = `${this.year}-${String(this.month).padStart(2, "0")}`;
+    fs.writeFileSync(path.join(this.outputDir, `${slug}.docs-snapshot.json`),
+      JSON.stringify(result.snapshot, null, 2), "utf8");
+    console.log(`  ✓ Found ${result.updates.length} documentation updates; ${result.coverage.fetchedPages}/${result.coverage.indexedPages} pages checked.`);
+    if (result.coverage.status === "partial") {
+      console.warn("  ⚠ Documentation coverage is partial; failed pages are recorded in the collected metadata.");
+    }
+    if (!previous) {
+      console.log("  ℹ No previous-month documentation snapshot; existing operational notices are not classified as new changes.");
+    }
+  }
+
+  async collectOperationalNotices() {
+    console.log("📡 Checking dated AKS engineering articles for operational notices...");
+    for (const post of this.collected.aks_blog) {
+      if (!this._isWithinWindow(post.date)) continue;
+      const url = new URL(post.url);
+      if (url.origin !== "https://blog.aks.azure.com") continue;
+      const response = await this._safeFetch(url.href);
+      if (!response) throw new Error(`Operational notice coverage is incomplete: ${url.href}`);
+      const $ = cheerio.load(await response.text());
+      const paragraphs = $("article .markdown p").map((_, el) => $(el).text()).get();
+      if (!paragraphs.length) throw new Error(`AKS article has no readable operational evidence: ${url.href}`);
+      const notices = operationalNotices(paragraphs);
+      if (!notices.length) continue;
+      const existing = this.collected.behavioral_changes || [];
+      if (existing.some(item => item.url === post.url)) continue;
+      this.collected.behavioral_changes = [...existing, {
+        title: post.title, url: post.url, date: post.date,
+        summary: notices.join(" "), source: "AKS Engineering Blog",
+        operationalNotice: true,
+        comparisonContext: "Operational notice covered in an article published this month. " +
+          "It may repeat an earlier announcement. Preserve future effective dates; " +
+          "do not claim the change was first announced or took effect this month.",
+      }];
+    }
   }
 
   async collectAzureUpdates() {
@@ -945,13 +1023,14 @@ class ContentCollector {
 
     await this.collectAKSBlog();
     await this.collectGitHubReleases();
-    this.reportAKSDocChangesUnavailable();
+    await this.collectAKSDocumentation();
     await this.collectAzureUpdates();
     await this.collectTavilySearch();
     await this.collectTechCommunity();
     await this.collectTechCommunitySearch();
     await this.collectYouTube();
     await this.enrichTechCommunitySummaries();
+    await this.collectOperationalNotices();
 
     // Save collected data
     fs.mkdirSync(this.outputDir, { recursive: true });
