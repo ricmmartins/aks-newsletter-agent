@@ -425,7 +425,8 @@ test("video entries distinguish YouTube publication dates from earlier session t
   }] };
   const section = generator.generateWatchLearn();
   assert.match(section, /October Announcements/);
-  assert.match(section, /Published on YouTube: November 24, 2026\. The recording may cover an earlier session\./);
+  assert.match(section, /Published on YouTube: November 24, 2026\./);
+  assert.doesNotMatch(section, /The recording may cover an earlier session/);
   generator.data.youtube[0].date = "invalid";
   assert.throws(() => generator.generateWatchLearn(), /Invalid video publication date/);
 });

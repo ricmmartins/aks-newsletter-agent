@@ -124,7 +124,7 @@ test("repairs a rejected video bullet with an indented publication date and rech
   const candidate = `${content}\n\n## Watch & Learn\n\n${unitText}\n`;
   t.mock.method(polisher, "_callModel", async messages => {
     const request = JSON.parse(messages[1].content);
-    assert.equal(request.item, unitText.split("\n")[0]);
+    assert.equal(request.item, unitText);
     assert.match(request.review, /series/);
     return `${bullet}: Published on YouTube on December 17, 2026.`;
   });
@@ -149,7 +149,7 @@ test("video repair rejects extra or ambiguous continuation text", async t => {
   const bullet = "* **[Video](https://www.youtube.com/watch?v=vaZLwiYG_YM)**: Unsupported.";
   t.mock.method(polisher, "_callModel", async () => assert.fail("Ambiguous units must not be repaired"));
   for (const suffix of [
-    "\n  Published on YouTube: December 17, 2026. Extra claim.",
+    "\n  Published on YouTube: December 17, 2026. [Extra](https://example.com/claim).",
     "\n  Published on YouTube: December 17, 2026.\n  Extra claim.",
     "\n  * **[Other](https://example.com/other)**: Unsupported.",
   ]) {
@@ -190,15 +190,88 @@ test("video repair reruns both actual factual review passes before saving", asyn
   assert.doesNotMatch(fs.readFileSync(polisher.draftPath, "utf8"), /unsupported series/);
 });
 
+test("repairs all ten rejected units, including the observed video continuation, before both reviews", async t => {
+  const { polisher } = fixture(t);
+  const url = "https://www.youtube.com/watch?v=vaZLwiYG_YM";
+  const video = `* **[AKS Community Calls - December 2026](${url})**: Published on YouTube on December 17, 2026.\n  Published on YouTube: December 17, 2026. The recording may cover an earlier session.`;
+  const units = Array.from({ length: 9 }, (_, i) =>
+    `* **[Video ${i}](${url})**: Unsupported claim ${i}.`);
+  units.push(video);
+  const candidate = units.join("\n\n");
+  const failures = units.map((text, i) => ({
+    unit: { id: `u${i + 1}`, text }, reason: `Unsupported claim ${i}.`,
+    sources: [{ id: "s1", url, text: "Published: 2026-12-17T04:35:49+00:00" }],
+  }));
+  const seen = [];
+  t.mock.method(polisher, "_callModel", async messages => {
+    const request = JSON.parse(messages[1].content);
+    seen.push(request.item);
+    return `${request.item.split("\n")[0].split(": ")[0]}: Published on YouTube on December 17, 2026.`;
+  });
+  let attempts = 0;
+  let reviewCalls = 0;
+  const quote = "Published: 2026-12-17T04:35:49+00:00";
+  await saveVerifiedPolish(polisher, candidate, async (text, data) => {
+    if (++attempts === 1) throw new FactualReviewBlockedError(failures);
+    assert.doesNotMatch(text, /Unsupported claim|recording may cover/);
+    assert.ok(text.includes("  Published on YouTube: December 17, 2026."));
+    return verifyNewsletter(text, data, {
+      fetchEvidence: async () => ({ url, text: quote, fetchedAt: "2026-12-28T00:00:00Z" }),
+      callCopilot: async messages => {
+        reviewCalls++;
+        return JSON.stringify(JSON.parse(messages[1].content).units.map(unit => ({
+          id: unit.id, verdict: "supported", reason: "Publication date is in the feed.",
+          claims: [{ claim: "Published on December 17, 2026.", sourceId: "s1", quote }],
+        })));
+      },
+    });
+  });
+  assert.equal(attempts, 2);
+  assert.equal(reviewCalls, 4);
+  assert.deepEqual(seen, units);
+  assert.doesNotMatch(fs.readFileSync(polisher.draftPath, "utf8"), /recording may cover/);
+});
+
+test("reports every rejection and retains safe partial repairs when a batch contains an unrepairable unit", async t => {
+  const { root, polisher, content, reportPath } = fixture(t);
+  const one = "* **[One](https://example.com/one)**: Unsupported one.";
+  const two = "* **[Two](https://example.com/two)**: Unsupported two.";
+  const heading = "## Unsupported 2026 announcement";
+  const candidate = `${content}\n\n${one}\n\n${heading}\n\n${two}\n`;
+  const failures = [one, heading, two].map((text, i) => ({
+    unit: { id: `u${i + 1}`, text }, reason: `Reason ${i + 1}`,
+    sources: [{ id: "s1", url: "https://example.com/source", text: "Source evidence." }],
+  }));
+  const repaired = [];
+  t.mock.method(polisher, "_callModel", async messages => {
+    const item = JSON.parse(messages[1].content).item;
+    repaired.push(item);
+    return `${item.split(": ")[0]}: Supported text.`;
+  });
+  await assert.rejects(saveVerifiedPolish(polisher, candidate, async () => {
+    throw new FactualReviewBlockedError(failures);
+  }), /u2: Reason 2/);
+  assert.deepEqual(repaired, [one, two]);
+  const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+  assert.equal(report.status, "blocked");
+  assert.deepEqual(report.failures.map(failure => failure.reason), ["Reason 1", "Reason 2", "Reason 3"]);
+  assert.equal(report.failures[0].sources[0].url, "https://example.com/source");
+  const partial = fs.readFileSync(path.join(root, "collected", "2026-10.candidate.md"), "utf8");
+  assert.ok(partial.includes("* **[One](https://example.com/one)**: Supported text."));
+  assert.ok(partial.includes("* **[Two](https://example.com/two)**: Supported text."));
+  assert.ok(partial.includes(heading));
+  assert.equal(fs.readFileSync(polisher.draftPath, "utf8"), content);
+});
+
 test("unsafe repairs and non-factual errors never bypass the blocking gate", async t => {
   const { root, polisher, content, reportPath } = fixture(t);
   const unitText = content.split("\n").find(line => /^\* \*\*\[.+\]\(https?:\/\/.+\)\*\*: /.test(line)).trim();
   t.mock.method(polisher, "_callModel", async () => "* **[Replacement](https://example.com/)**: Unsupported.");
   await assert.rejects(saveVerifiedPolish(polisher, content, async () => {
     throw new FactualReviewBlockedError([{ unit: { id: "u1", text: unitText }, reason: "unsupported", sources: [] }]);
-  }), /Unsafe factual repair/);
+  }), /unsafe factual repair/);
   assert.equal(fs.readFileSync(polisher.draftPath, "utf8"), content);
-  assert.equal(JSON.parse(fs.readFileSync(reportPath, "utf8")).status, "pending");
+  assert.equal(JSON.parse(fs.readFileSync(reportPath, "utf8")).status, "blocked");
   assert.equal(fs.readFileSync(path.join(root, "collected", "2026-10.candidate.md"), "utf8"), content);
 });
 
@@ -210,6 +283,6 @@ test("summary repairs cannot inject new Markdown content", async t => {
     throw new FactualReviewBlockedError([{
       unit: { id: "u48", text: "Unsupported summary." }, reason: "unsupported", sources: [],
     }]);
-  }), /Unsafe factual repair/);
+  }), /unsafe factual repair/);
   assert.equal(fs.readFileSync(polisher.draftPath, "utf8"), content);
 });
