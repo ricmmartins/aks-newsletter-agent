@@ -265,7 +265,7 @@ test("repairs an empty monthly community-call description without inventing an a
     .some(issue => issue.includes("1/5 items have no description")));
   const polished = await polisher.polish();
   assert.equal(calls, 1);
-  assert.ok(polished.includes(`${target}: The December 2026 session in the AKS community-call series.`));
+  assert.ok(polished.includes(`${target}: Published on YouTube on December 17, 2026.`));
   assert.match(polished, /Published on YouTube: December 17, 2026/);
   assert.deepEqual(polisher._validateOutput(polished, draft, data), []);
   assert.equal(fs.readFileSync(polisher.draftPath, "utf8"), draft);
@@ -282,13 +282,18 @@ test("community-call repair preserves the session month and existing supported d
   const entry = `* **[${video.title}](${video.url})**`;
   for (const suffix of ["", ":", ": [NEEDS DESCRIPTION]"]) {
     assert.equal(polisher._repairMissingCommunityCallDescriptions(entry + suffix, { youtube: [video] }),
-      `${entry}: The November 2026 session in the AKS community-call series.`);
+      `${entry}: Published on YouTube on December 17, 2026.`);
   }
   const described = `${entry}: The source describes platform-initiated upgrades.`;
   assert.equal(polisher._repairMissingCommunityCallDescriptions(described, { youtube: [video] }), described);
   assert.equal(polisher._repairMissingCommunityCallDescriptions(entry, {
     youtube: [{ ...video, summary: "The source describes platform-initiated upgrades." }],
   }), entry);
+  for (const date of ["", "invalid"]) {
+    assert.equal(polisher._repairMissingCommunityCallDescriptions(entry, {
+      youtube: [{ ...video, date }],
+    }), entry);
+  }
 });
 
 test("community-call repair does not exempt unrelated or uncollected entries from validation", async t => {

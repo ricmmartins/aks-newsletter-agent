@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { NewsletterPolisher } = require("./polisher");
 const { verifyAndSaveReport, saveVerifiedPolish } = require("./run");
-const { assertVerified, FactualReviewBlockedError } = require("./fact-check");
+const { assertVerified, FactualReviewBlockedError, verifyNewsletter } = require("./fact-check");
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "newsletter-runner-"));
@@ -115,6 +115,79 @@ test("rejected closing prose is repaired without changing links and rechecked", 
     return { status: "passed", reviews: [[], []] };
   });
   assert.equal(calls, 2);
+});
+
+test("repairs a rejected video bullet with an indented publication date and rechecks the full candidate", async t => {
+  const { root, polisher, content } = fixture(t);
+  const bullet = "* **[AKS Community Calls - December 2026](https://www.youtube.com/watch?v=vaZLwiYG_YM)**";
+  const unitText = `${bullet}: The December 2026 session in the AKS community-call series.\n  Published on YouTube: December 17, 2026.`;
+  const candidate = `${content}\n\n## Watch & Learn\n\n${unitText}\n`;
+  t.mock.method(polisher, "_callModel", async messages => {
+    const request = JSON.parse(messages[1].content);
+    assert.equal(request.item, unitText.split("\n")[0]);
+    assert.match(request.review, /series/);
+    return `${bullet}: Published on YouTube on December 17, 2026.`;
+  });
+  let calls = 0;
+  await saveVerifiedPolish(polisher, candidate, async text => {
+    calls++;
+    if (calls === 1) throw new FactualReviewBlockedError([{
+      unit: { id: "u25", text: unitText }, reason: "The source does not establish a series.",
+      sources: [{ id: "s1", text: "Title: AKS Community Calls - December 2026 Published: 2026-12-17T04:35:49+00:00" }],
+    }]);
+    assert.ok(text.includes(`${bullet}: Published on YouTube on December 17, 2026.\n  Published on YouTube: December 17, 2026.`));
+    assert.doesNotMatch(text, /community-call series/);
+    return { status: "passed", reviews: [[], []] };
+  });
+  assert.equal(calls, 2);
+  assert.match(fs.readFileSync(polisher.draftPath, "utf8"), /Published on YouTube on December 17, 2026/);
+  assert.equal(fs.existsSync(path.join(root, "collected", "2026-10.candidate.md")), false);
+});
+
+test("video repair rejects extra or ambiguous continuation text", async t => {
+  const { polisher, content } = fixture(t);
+  const bullet = "* **[Video](https://www.youtube.com/watch?v=vaZLwiYG_YM)**: Unsupported.";
+  t.mock.method(polisher, "_callModel", async () => assert.fail("Ambiguous units must not be repaired"));
+  for (const suffix of [
+    "\n  Published on YouTube: December 17, 2026. Extra claim.",
+    "\n  Published on YouTube: December 17, 2026.\n  Extra claim.",
+    "\n  * **[Other](https://example.com/other)**: Unsupported.",
+  ]) {
+    const unitText = bullet + suffix;
+    await assert.rejects(saveVerifiedPolish(polisher, `${content}\n\n${unitText}\n`, async () => {
+      throw new FactualReviewBlockedError([{
+        unit: { id: "u25", text: unitText }, reason: "unsupported", sources: [],
+      }]);
+    }), /Cannot safely repair/);
+  }
+});
+
+test("video repair reruns both actual factual review passes before saving", async t => {
+  const { polisher } = fixture(t);
+  const url = "https://www.youtube.com/watch?v=vaZLwiYG_YM";
+  const entry = `* **[AKS Community Calls - December 2026](${url})**`;
+  const candidate = Array.from({ length: 5 }, (_, i) =>
+    `${entry}: ${i === 0 ? "An unsupported series claim." : "Published on YouTube on December 17, 2026."}${i === 0 ? "\n  Published on YouTube: December 17, 2026." : ""}`
+  ).join("\n\n");
+  const quote = "Published: 2026-12-17T04:35:49+00:00";
+  t.mock.method(polisher, "_callModel", async () =>
+    `${entry}: Published on YouTube on December 17, 2026.`);
+  let reviewCalls = 0;
+  const verify = (text, data) => verifyNewsletter(text, data, {
+    fetchEvidence: async () => ({ url, text: quote, fetchedAt: "2026-12-28T00:00:00Z" }),
+    callCopilot: async messages => {
+      reviewCalls++;
+      return JSON.stringify(JSON.parse(messages[1].content).units.map(unit =>
+        unit.text.includes("unsupported series")
+          ? { id: unit.id, verdict: "unsupported", reason: "Source does not establish a series.", claims: [] }
+          : { id: unit.id, verdict: "supported", reason: "Publication date is in the feed.",
+            claims: [{ claim: "Published on December 17, 2026.", sourceId: "s1", quote }] }
+      ));
+    },
+  });
+  await saveVerifiedPolish(polisher, candidate, verify);
+  assert.equal(reviewCalls, 3);
+  assert.doesNotMatch(fs.readFileSync(polisher.draftPath, "utf8"), /unsupported series/);
 });
 
 test("unsafe repairs and non-factual errors never bypass the blocking gate", async t => {
