@@ -236,6 +236,83 @@ test("retries entries left without descriptions and keeps the final completeness
     .some((issue) => issue.includes("1/5 items have no description")));
 });
 
+test("repairs an empty monthly community-call description without inventing an agenda", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "newsletter-community-call-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const video = {
+    title: "AKS Community Calls - December 2026",
+    url: "https://www.youtube.com/watch?v=vaZLwiYG_YM",
+    date: "2026-12-17T04:35:49+00:00",
+    summary: "",
+  };
+  const target = `* **[${video.title}](${video.url})**`;
+  const others = Array.from({ length: 4 }, (_, i) =>
+    `* **[Other ${i}](https://example.com/${i})**: Source-backed description.`);
+  const draft = `## Watch & Learn\n\n${target}: [NEEDS DESCRIPTION]\n\nPublished on YouTube: December 17, 2026.\n\n${others.join("\n\n")}`;
+  const data = { youtube: [video] };
+  const polisher = new NewsletterPolisher(2026, 12, {
+    draftPath: path.join(dir, "draft.md"),
+    collectedPath: path.join(dir, "collected.json"),
+  });
+  fs.writeFileSync(polisher.draftPath, draft);
+  fs.writeFileSync(polisher.collectedPath, JSON.stringify(data));
+  let calls = 0;
+  t.mock.method(polisher, "_callModel", async () => {
+    calls++;
+    return draft.replace(": [NEEDS DESCRIPTION]", "");
+  });
+  assert.ok(polisher._validateOutput(draft.replace(": [NEEDS DESCRIPTION]", ""), draft, data)
+    .some(issue => issue.includes("1/5 items have no description")));
+  const polished = await polisher.polish();
+  assert.equal(calls, 1);
+  assert.ok(polished.includes(`${target}: The December 2026 session in the AKS community-call series.`));
+  assert.match(polished, /Published on YouTube: December 17, 2026/);
+  assert.deepEqual(polisher._validateOutput(polished, draft, data), []);
+  assert.equal(fs.readFileSync(polisher.draftPath, "utf8"), draft);
+});
+
+test("community-call repair preserves the session month and existing supported descriptions", () => {
+  const polisher = new NewsletterPolisher(2026, 12);
+  const video = {
+    title: "AKS Community Call – November 2026",
+    url: "https://www.youtube.com/watch?v=vaZLwiYG_YM",
+    date: "2026-12-17T04:35:49+00:00",
+    summary: "",
+  };
+  const entry = `* **[${video.title}](${video.url})**`;
+  for (const suffix of ["", ":", ": [NEEDS DESCRIPTION]"]) {
+    assert.equal(polisher._repairMissingCommunityCallDescriptions(entry + suffix, { youtube: [video] }),
+      `${entry}: The November 2026 session in the AKS community-call series.`);
+  }
+  const described = `${entry}: The source describes platform-initiated upgrades.`;
+  assert.equal(polisher._repairMissingCommunityCallDescriptions(described, { youtube: [video] }), described);
+  assert.equal(polisher._repairMissingCommunityCallDescriptions(entry, {
+    youtube: [{ ...video, summary: "The source describes platform-initiated upgrades." }],
+  }), entry);
+});
+
+test("community-call repair does not exempt unrelated or uncollected entries from validation", async t => {
+  const polisher = new NewsletterPolisher(2026, 12);
+  const url = "https://www.youtube.com/watch?v=vaZLwiYG_YM";
+  const target = `* **[AKS Community Calls - December 2026](${url})**`;
+  const others = Array.from({ length: 4 }, (_, i) =>
+    `* **[Other ${i}](https://example.com/${i})**: Source-backed description.`);
+  const draft = `## Watch & Learn\n\n${[target, ...others].join("\n\n")}`;
+  for (const data of [
+    {},
+    { youtube: [{ title: "An AKS networking tutorial", url, summary: "" }] },
+    { youtube: [{ title: "AKS Community Calls - December 2026", url: "https://example.com/video", summary: "" }] },
+  ]) {
+    assert.equal(polisher._repairMissingCommunityCallDescriptions(draft, data), draft);
+  }
+  let calls = 0;
+  t.mock.method(polisher, "_callModel", async () => { calls++; return draft; });
+  const polished = await polisher._polishBySection(draft, {});
+  assert.equal(calls, 3);
+  assert.ok(polisher._validateOutput(polished, draft, {})
+    .some(issue => issue.includes("1/5 items have no description")));
+});
+
 test("tracking preserves query parameters and anchors across generation and polish", () => {
   const generator = new NewsletterGenerator(2026, 10);
   const polisher = new NewsletterPolisher(2026, 10);

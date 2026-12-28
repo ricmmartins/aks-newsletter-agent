@@ -9,6 +9,7 @@
 const fs = require("fs");
 const path = require("path");
 const { callCopilot } = require("./copilot-client");
+const { AKS_COMMUNITY_CALL_TITLE } = require("./config");
 
 const MAX_SECTION_RETRIES = 2;
 const STATIC_REFERENCE_LINKS = ["github.com/Azure/AKS/releases", "github.com/orgs/Azure/projects"];
@@ -334,6 +335,27 @@ Return ONLY the polished section content in Markdown. No commentary.`;
     });
   }
 
+  _repairMissingCommunityCallDescriptions(content, collectedData) {
+    const descriptions = new Map();
+    for (const video of collectedData?.youtube || []) {
+      if (video.summary?.trim() || !video.url) continue;
+      const session = video.title?.match(AKS_COMMUNITY_CALL_TITLE);
+      if (!session) continue;
+      const url = new URL(video.url);
+      if (!["youtube.com", "www.youtube.com"].includes(url.hostname) ||
+          url.protocol !== "https:" || url.pathname !== "/watch" ||
+          !/^[A-Za-z0-9_-]{11}$/.test(url.searchParams.get("v") || "")) continue;
+      descriptions.set(this._normalizeTrackedUrl(video.url),
+        `The ${session[1]} session in the AKS community-call series.`);
+    }
+    return content.split("\n").map(line => {
+      const entry = line.match(/^(\*\s+\*\*\[[^\]]+\]\(([^)]+)\)\*\*)\s*:?\s*(?:\[NEEDS DESCRIPTION\])?\s*$/);
+      if (!entry) return line;
+      const description = descriptions.get(this._normalizeTrackedUrl(entry[2]));
+      return description ? `${entry[1]}: ${description}` : line;
+    }).join("\n");
+  }
+
   async _callModel(messages, model) {
     console.log(`🤖 Polishing via Copilot CLI${model ? ` (${model})` : ""}...`);
     return callCopilot(messages, model);
@@ -422,8 +444,10 @@ Return ONLY the polished section content in Markdown. No commentary.`;
       ];
 
       try {
+        const clean = result => this._repairMissingCommunityCallDescriptions(
+          this._cleanOutput(result), collectedData);
         let result = await this._callModel(messages, this.model);
-        let cleaned = this._cleanOutput(result);
+        let cleaned = clean(result);
 
         // Retry loop: keep re-polishing until no [NEEDS DESCRIPTION] markers remain
         let retryCount = 0;
@@ -437,7 +461,7 @@ Return ONLY the polished section content in Markdown. No commentary.`;
             content: `You left ${remaining} [NEEDS DESCRIPTION] markers in the output. Replace them only with descriptions supported by the supplied source context. If the source does not provide enough detail, retain the title and status without a description. Do NOT use "Learn how to..." or "Learn about..." patterns. Return the COMPLETE corrected section with no markers remaining.`,
           });
           result = await this._callModel(conversationMessages, this.model);
-          cleaned = this._cleanOutput(result);
+          cleaned = clean(result);
           conversationMessages.push({ role: "assistant", content: result });
         }
 
@@ -450,7 +474,7 @@ Return ONLY the polished section content in Markdown. No commentary.`;
             content: `These linked entries still have no description:\n${missingDescriptionEntries.join("\n")}\n\nAdd a concise description to each using only facts supported by the source context. Do not change their titles or URLs, do not add unsupported claims, and preserve any title/status-only items exactly. Return the COMPLETE corrected section.`,
           });
           result = await this._callModel(conversationMessages, this.model);
-          cleaned = this._cleanOutput(result);
+          cleaned = clean(result);
           conversationMessages.push({ role: "assistant", content: result });
           missingDescriptionEntries = this._missingDescriptionEntries(cleaned, titleOnlyUrls);
         }
@@ -464,7 +488,7 @@ Return ONLY the polished section content in Markdown. No commentary.`;
             content: `Some items have generic one-liner descriptions like "Is now available in public preview." Replace them only when the source context supports a more specific description. Do not infer what the feature does, its benefits, or who benefits. Return the COMPLETE corrected section.`,
           });
           result = await this._callModel(conversationMessages, this.model);
-          cleaned = this._cleanOutput(result);
+          cleaned = clean(result);
         }
 
         polishedSections.push(cleaned);

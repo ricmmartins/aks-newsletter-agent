@@ -21,6 +21,7 @@ class ContentCollector {
     this.year = year;
     this.month = month;
     this.outputDir = outputDir;
+    this._learnRequestQueue = Promise.resolve();
     this.githubToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
     this.monthName = new Date(year, month - 1).toLocaleString("en-US", {
       month: "long",
@@ -76,23 +77,59 @@ class ContentCollector {
   }
 
   async _safeFetch(url, options = {}) {
+    let release;
     try {
-      const resp = await fetch(url, {
-        timeout: 30000,
-        headers: {
-          "User-Agent": "AKS-Newsletter-Agent/1.0",
-          Accept: "text/html,application/json",
-          ...options.headers,
-        },
-        ...options,
-      });
-      if (!resp.ok)
-        throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
-      return resp;
+      const isLearn = new URL(url).hostname === "learn.microsoft.com";
+      if (isLearn) {
+        const previous = this._learnRequestQueue;
+        this._learnRequestQueue = new Promise(resolve => { release = resolve; });
+        await previous;
+      }
+      if (isLearn) await this._sleep(250);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const resp = await this._fetch(url, {
+          timeout: 30000,
+          ...options,
+          headers: {
+            "User-Agent": "AKS-Newsletter-Agent/1.0",
+            Accept: "text/html,application/json",
+            ...options.headers,
+          },
+        });
+        if (isLearn && resp.status === 429 && attempt < 2) {
+          const retryAfter = resp.headers.get("retry-after");
+          const seconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) : NaN;
+          const requestedDelay = Number.isFinite(seconds) ? seconds * 1000 :
+            retryAfter ? Date.parse(retryAfter) - Date.now() : NaN;
+          const delay = Number.isFinite(requestedDelay) ? Math.max(0, requestedDelay) : 1000 * 2 ** attempt;
+          resp.body?.destroy();
+          if (delay > 60000) {
+            throw new Error(`HTTP 429; Retry-After exceeds the 60-second collection retry budget`);
+          }
+          console.warn(`  ⚠ Learn throttled ${url}; retry ${attempt + 1}/2 after ${delay}ms.`);
+          await this._sleep(delay);
+          continue;
+        }
+        if (!resp.ok) {
+          resp.body?.destroy();
+          throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+        }
+        return resp;
+      }
     } catch (e) {
       console.log(`  ⚠ Failed to fetch ${url}: ${e.message}`);
       return null;
+    } finally {
+      release?.();
     }
+  }
+
+  _fetch(url, options) {
+    return fetch(url, options);
+  }
+
+  _sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
   }
 
   _matchesAKS(text) {
