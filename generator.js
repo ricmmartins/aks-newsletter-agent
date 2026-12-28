@@ -333,7 +333,7 @@ class NewsletterGenerator {
           const published = new Date(item.date).toLocaleDateString("en-US", {
             year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
           });
-          lines.push(`\nPublished on YouTube: ${published}. The recording may cover an earlier session.`);
+          lines.push(`\nPublished on YouTube: ${published}.`);
         }
         lines.push(""); // blank line between entries
       });

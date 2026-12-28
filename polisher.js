@@ -71,7 +71,7 @@ ${reference || "Reference edition not available. Follow the instructions above s
 - Explain "what changed" and "why it matters" only when the source provides those details
 - Match the tone and structure of the reference edition exactly
 - Keep ALL legitimate links — do not drop real content
-- Preserve YouTube publication dates and distinguish them from the session month in the title; an October recording published in November belongs to November's publication window
+- Preserve YouTube publication dates and distinguish them from the session month in the title; do not speculate about the recording date
 - Remove &nbsp; HTML entities and clean up formatting
 - Remove the [NEEDS DESCRIPTION] markers from the final output
 
@@ -134,7 +134,7 @@ RULES:
 - **NEVER merge two items into one.** Each entry with a unique URL stays separate.
 - The fixed AKS Releases and Public Roadmap reference links are valid without descriptions; preserve them unchanged.
 - You may shorten the title but the URL in parentheses must remain unchanged.
-- Preserve YouTube publication dates and distinguish them from the session month in the title; do not present an earlier session as having taken place in the publication month.
+- Preserve YouTube publication dates and distinguish them from the session month in the title; do not speculate about when a recording took place.
 - Documentation entries must have editorial ms.date in the edition month and a reviewed current-content summary. Preserve each ms.date. Do not publish historical comparisons or unclassified lists. ms.date is a document review date, not proof of a launch or that a specific feature changed this month. Preserve an empty selection without claiming no documentation changes occurred.
 - Be technical, not marketing
 - A release-note "Features" heading is NOT proof of general availability. Never infer a new GA transition from existing availability, documentation changes, or a new subfeature.
