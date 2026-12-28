@@ -338,7 +338,8 @@ Return ONLY the polished section content in Markdown. No commentary.`;
   _repairMissingCommunityCallDescriptions(content, collectedData) {
     const descriptions = new Map();
     for (const video of collectedData?.youtube || []) {
-      if (video.summary?.trim() || !video.url) continue;
+      if (video.summary?.trim() || !video.url || !video.date ||
+          !Number.isFinite(Date.parse(video.date))) continue;
       const session = video.title?.match(AKS_COMMUNITY_CALL_TITLE);
       if (!session) continue;
       const url = new URL(video.url);
@@ -346,7 +347,9 @@ Return ONLY the polished section content in Markdown. No commentary.`;
           url.protocol !== "https:" || url.pathname !== "/watch" ||
           !/^[A-Za-z0-9_-]{11}$/.test(url.searchParams.get("v") || "")) continue;
       descriptions.set(this._normalizeTrackedUrl(video.url),
-        `The ${session[1]} session in the AKS community-call series.`);
+        `Published on YouTube on ${new Date(video.date).toLocaleDateString("en-US", {
+          year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+        })}.`);
     }
     return content.split("\n").map(line => {
       const entry = line.match(/^(\*\s+\*\*\[[^\]]+\]\(([^)]+)\)\*\*)\s*:?\s*(?:\[NEEDS DESCRIPTION\])?\s*$/);

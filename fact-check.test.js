@@ -715,6 +715,7 @@ test("summary-less monthly community calls retain official title evidence for bo
   });
   assert.match(evidence.text, /Title: AKS Community Calls - December 2026/);
   assert.match(evidence.text, /Published: 2026-12-17/);
+  assert.match(text, /Published on YouTube on December 17, 2026/);
   let calls = 0;
   const report = await verifyNewsletter(text, data, {
     fetchEvidence: async () => evidence,
@@ -722,14 +723,17 @@ test("summary-less monthly community calls retain official title evidence for bo
       calls++;
       const payload = JSON.parse(messages[1].content);
       return JSON.stringify(payload.units.map(unit => ({
-        id: unit.id, verdict: "supported", reason: "The official feed title identifies the session.",
-        claims: [{ claim: "The December 2026 community-call session.", sourceId: "s1", quote: video.title }],
+        id: unit.id, verdict: "supported", reason: "The official feed contains the title and publication date.",
+        claims: [
+          { claim: video.title, sourceId: "s1", quote: video.title },
+          { claim: "Published on December 17, 2026.", sourceId: "s1", quote: `Published: ${video.date}` },
+        ],
       })));
     },
   });
   assert.equal(calls, 2);
   assert.equal(report.status, "passed");
-  await assert.rejects(verifyNewsletter(text.replace("series.", "series covering GPU security."), data, {
+  await assert.rejects(verifyNewsletter(text.replace("2026.", "2026, covering GPU security."), data, {
     fetchEvidence: async () => evidence,
     callCopilot: async messages => JSON.stringify(JSON.parse(messages[1].content).units.map(unit => ({
       id: unit.id, verdict: "unsupported", reason: "The title establishes no agenda.", claims: [],

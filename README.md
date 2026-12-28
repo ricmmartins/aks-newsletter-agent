@@ -206,7 +206,7 @@ YouTube evidence comes from the configured channels' official feeds, matched by 
 
 Watch & Learn selects videos by their YouTube publication date, not the month of the recorded event. Generated entries label the publication date separately, and polishing must preserve that distinction when a recording covers an earlier session.
 
-When a collected monthly AKS community-call video has no source summary, polishing repairs a missing description using only the session label in its collected title. It does not invent an agenda, benefits, or technical claims, and it preserves the publication date separately. Other missing descriptions still receive bounded model retries and block publication if unresolved; repaired community-call entries must also pass the quality gate and both factual reviews.
+When a collected monthly AKS community-call video has no source summary, polishing repairs a missing description using its collected YouTube publication date, without inferring an agenda, series, or technical claims. Other missing descriptions still receive bounded model retries and block publication if unresolved; repaired community-call entries must also pass the quality gate and both factual reviews.
 
 **Historical editions through October 2026 are not retroactively certified.** Only their exact archived text, pinned by SHA-256 in `fact-check.js`, can be rebuilt without reports. Any change to that text requires verification, as does adding any edition outside the pinned archive. Run `--verify-only` to review archived text explicitly. A report, once present, must match even for a historical edition.
 
