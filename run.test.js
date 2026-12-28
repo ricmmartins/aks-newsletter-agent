@@ -232,6 +232,77 @@ test("repairs all ten rejected units, including the observed video continuation,
   assert.doesNotMatch(fs.readFileSync(polisher.draftPath, "utf8"), /recording may cover/);
 });
 
+test("repairs and verifies a source conflict as a source-document fact, without deciding runtime behavior", async t => {
+  const { polisher } = fixture(t);
+  const url = "https://learn.microsoft.com/en-us/azure/aks/localdns-custom";
+  const title = "* **[Configure LocalDNS in Azure Kubernetes Service (AKS)](https://learn.microsoft.com/en-us/azure/aks/localdns-custom)**";
+  const reportPath = path.join(path.dirname(polisher.collectedPath), "2026-10.verification.json");
+  const original = `${title}: LocalDNS always enables in Preferred mode when compatibility checks pass.`;
+  const otherItems = Array.from({ length: 4 }, (_, index) =>
+    `* **[Other LocalDNS item ${index}](https://learn.microsoft.com/en-us/azure/aks/localdns-custom)**: The article includes LocalDNS guidance.`);
+  const compatibilityQuote = "In Preferred mode, AKS enables LocalDNS only if the node pool and cluster pass the required compatibility checks.";
+  const bestPracticesQuote = "The Preferred mode validates your configuration without enabling LocalDNS, allowing you to catch configuration errors early without impacting your cluster.";
+  const sourceText = `${compatibilityQuote} ${bestPracticesQuote}`;
+  const candidate = Array.from({ length: 5 }, (_, index) =>
+    index === 0 ? original : otherItems[index - 1]
+  ).join("\n\n");
+  t.mock.method(polisher, "_callModel", async messages => {
+    assert.match(messages[0].content, /If the source contains contradictory guidance/);
+    assert.match(messages[1].content, /Preferred mode/);
+    assert.match(messages[1].content, /pass the required compatibility checks/);
+    assert.match(messages[1].content, /without enabling LocalDNS/);
+    return `${title}: The Learn article gives conflicting guidance for Preferred LocalDNS. Its compatibility section says AKS enables LocalDNS when the required checks pass, while its best-practices section says Preferred validates configuration without enabling LocalDNS. The article does not resolve which statement applies.`;
+  });
+  let attempts = 0;
+  let reviewCalls = 0;
+  await saveVerifiedPolish(polisher, candidate, async (text, data) => {
+    attempts++;
+    if (attempts <= 2) throw new FactualReviewBlockedError([{
+      unit: { id: "u11", text: attempts === 1 ? original : text.split("\n\n")[0] },
+      reason: attempts === 1
+        ? "The source describes incompatible behavior. Report the source conflict without asserting the actual behavior."
+        : "The repaired text must explicitly state that the article does not resolve which statement applies.",
+      sources: [{ id: "s1", url, requestedUrl: url, text: sourceText }],
+    }]);
+    const fixed = text.split("\n\n").find(item => item.includes("localdns-custom"));
+    assert.match(fixed, /gives conflicting guidance/);
+    assert.match(fixed, /does not resolve which statement applies/);
+    assert.doesNotMatch(fixed, /always enables|the actual behavior is/i);
+    return verifyNewsletter(text, data, {
+      fetchEvidence: async requestedUrl => ({
+        url: requestedUrl, text: sourceText, fetchedAt: "2026-12-28T00:00:00Z",
+      }),
+      callCopilot: async messages => {
+        reviewCalls++;
+        const input = JSON.parse(messages[1].content);
+        if (input.units.some(unit => unit.text.includes("localdns-custom"))) {
+          assert.match(messages[0].content, /source itself is inconsistent/i);
+          return JSON.stringify(input.units.map(unit => ({
+            id: unit.id, verdict: "supported",
+            reason: "The newsletter reports the conflicting source statements, not a definitive runtime behavior.",
+            claims: [
+              { claim: "The compatibility section says LocalDNS enables when checks pass.", sourceId: "s1", quote: compatibilityQuote },
+              { claim: "The best-practices section says Preferred validates without enabling.", sourceId: "s1", quote: bestPracticesQuote },
+            ],
+          })));
+        }
+        return JSON.stringify(input.units.map(unit => ({
+          id: unit.id, verdict: "supported", reason: "Source supports the item.",
+          claims: [{ claim: "The source describes LocalDNS.", sourceId: "s1", quote: compatibilityQuote }],
+        })));
+      },
+    });
+  });
+  assert.equal(attempts, 3);
+  assert.equal(reviewCalls, 2);
+  assert.match(fs.readFileSync(polisher.draftPath, "utf8"), /gives conflicting guidance/);
+  const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+  assert.equal(report.status, "passed");
+  assert.equal(report.repairAttempts.length, 2);
+  assert.match(report.repairAttempts[0].failures[0].reason, /incompatible behavior/);
+  assert.match(report.repairAttempts[1].failures[0].reason, /does not resolve/);
+});
+
 test("reports every rejection and retains safe partial repairs when a batch contains an unrepairable unit", async t => {
   const { root, polisher, content, reportPath } = fixture(t);
   const one = "* **[One](https://example.com/one)**: Unsupported one.";
@@ -256,6 +327,7 @@ test("reports every rejection and retains safe partial repairs when a batch cont
   assert.equal(report.status, "blocked");
   assert.deepEqual(report.failures.map(failure => failure.reason), ["Reason 1", "Reason 2", "Reason 3"]);
   assert.equal(report.failures[0].sources[0].url, "https://example.com/source");
+  assert.equal(report.failures[0].sources[0].excerpt, "Source evidence.");
   const partial = fs.readFileSync(path.join(root, "collected", "2026-10.candidate.md"), "utf8");
   assert.ok(partial.includes("* **[One](https://example.com/one)**: Supported text."));
   assert.ok(partial.includes("* **[Two](https://example.com/two)**: Supported text."));
