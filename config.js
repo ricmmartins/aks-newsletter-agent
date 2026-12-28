@@ -130,10 +130,13 @@ const AKS_COMMUNITY_PATTERNS = [
   /\bingress\b/i, /\bapp\s*routing\b/i, /\bvirtual\s*node/i,
 ];
 
+const AKS_COMMUNITY_CALL_TITLE = /^AKS Community Calls?\s*[-–]\s*((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4})$/i;
+
 module.exports = {
   SOURCES,
   SECTION_HEADERS,
   AKS_KEYWORDS,
   AKS_STRICT_KEYWORDS,
   AKS_COMMUNITY_PATTERNS,
+  AKS_COMMUNITY_CALL_TITLE,
 };

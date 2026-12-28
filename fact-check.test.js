@@ -694,6 +694,66 @@ test("YouTube evidence is fetched from the configured channel feed and matched b
   }), /not found in the configured channel feeds/);
 });
 
+test("summary-less monthly community calls retain official title evidence for both factual reviews", async () => {
+  const { NewsletterPolisher } = require("./polisher");
+  const video = {
+    title: "AKS Community Calls - December 2026",
+    url: "https://www.youtube.com/watch?v=vaZLwiYG_YM",
+    date: "2026-12-17T04:35:49+00:00",
+    summary: "",
+  };
+  const data = { metadata: { year: 2026, month: 12 }, azure_updates: [], youtube: [video] };
+  const text = new NewsletterPolisher(2026, 12)._repairMissingCommunityCallDescriptions(
+    `* **[${video.title}](${video.url})**`, data);
+  const atom = `<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+    <entry><yt:videoId>vaZLwiYG_YM</yt:videoId><title>${video.title}</title>
+    <published>${video.date}</published></entry></feed>`;
+  const evidence = await fetchSource(video.url, {
+    fetch: async () => ({
+      ok: true, status: 200, headers: { get: () => "application/atom+xml" }, text: async () => atom,
+    }),
+  });
+  assert.match(evidence.text, /Title: AKS Community Calls - December 2026/);
+  assert.match(evidence.text, /Published: 2026-12-17/);
+  let calls = 0;
+  const report = await verifyNewsletter(text, data, {
+    fetchEvidence: async () => evidence,
+    callCopilot: async messages => {
+      calls++;
+      const payload = JSON.parse(messages[1].content);
+      return JSON.stringify(payload.units.map(unit => ({
+        id: unit.id, verdict: "supported", reason: "The official feed title identifies the session.",
+        claims: [{ claim: "The December 2026 community-call session.", sourceId: "s1", quote: video.title }],
+      })));
+    },
+  });
+  assert.equal(calls, 2);
+  assert.equal(report.status, "passed");
+  await assert.rejects(verifyNewsletter(text.replace("series.", "series covering GPU security."), data, {
+    fetchEvidence: async () => evidence,
+    callCopilot: async messages => JSON.stringify(JSON.parse(messages[1].content).units.map(unit => ({
+      id: unit.id, verdict: "unsupported", reason: "The title establishes no agenda.", claims: [],
+    }))),
+  }), FactualReviewBlockedError);
+});
+
+test("other summary-less YouTube entries and incomplete community-call identities still block verification", async () => {
+  for (const [title, published] of [
+    ["AKS networking tutorial", "2026-12-17T04:35:49+00:00"],
+    ["AKS Community Calls - December 2026", ""],
+    ["", "2026-12-17T04:35:49+00:00"],
+  ]) {
+    const atom = `<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+      <entry><yt:videoId>vaZLwiYG_YM</yt:videoId><title>${title}</title>
+      <published>${published}</published></entry></feed>`;
+    await assert.rejects(fetchSource("https://www.youtube.com/watch?v=vaZLwiYG_YM", {
+      fetch: async () => ({
+        ok: true, status: 200, headers: { get: () => "application/atom+xml" }, text: async () => atom,
+      }),
+    }), /missing video evidence/);
+  }
+});
+
 test("Azure Update links resolve to official RSS evidence with lifecycle and publication metadata", async () => {
   const requested = [];
   const rss = `<?xml version="1.0"?>

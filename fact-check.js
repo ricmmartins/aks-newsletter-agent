@@ -5,7 +5,7 @@ const fetch = require("node-fetch");
 const cheerio = require("cheerio");
 const { marked } = require("marked");
 const { callCopilot } = require("./copilot-client");
-const { SOURCES } = require("./config");
+const { SOURCES, AKS_COMMUNITY_CALL_TITLE } = require("./config");
 const { documentationSelectionEvidence, documentationPublication, documentationPublicationEvidence, editorialDate } = require("./learn-docs");
 
 const POLICY = "two-source-grounded-reviews-v1";
@@ -201,7 +201,9 @@ async function fetchEvidence(value, options = {}) {
         const title = entry.find("title").first().text().trim();
         const published = entry.find("published").first().text().trim();
         const description = entry.find("media\\:group media\\:description, description").first().text().trim();
-        if (!title || !published || !description) throw new Error(`YouTube channel feed is missing video evidence: ${options.youtubeFeedVideoId}`);
+        if (!title || !published || (!description && !AKS_COMMUNITY_CALL_TITLE.test(title))) {
+          throw new Error(`YouTube channel feed is missing video evidence: ${options.youtubeFeedVideoId}`);
+        }
         text = `YouTube video ID: ${options.youtubeFeedVideoId}\nTitle: ${title}\nPublished: ${published}\nDescription: ${description}`;
       } else {
         const item = $("item").first();

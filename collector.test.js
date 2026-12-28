@@ -19,6 +19,89 @@ function learnPage(title, updatedAt, notice = "") {
     <body><main><div class="content"><h1>${title}</h1><p>${notice}</p></div></main></body></html>`;
 }
 
+test("Learn collection serializes requests and honors rate-limit cooldowns before retrying", async t => {
+  const collector = new ContentCollector(2026, 12);
+  const urls = ["https://learn.microsoft.com/en-us/azure/aks/one", "https://learn.microsoft.com/en-us/azure/aks/two"];
+  const requests = [];
+  const sleeps = [];
+  let destroyed = 0;
+  t.mock.method(collector, "_sleep", async ms => { sleeps.push(ms); });
+  t.mock.method(collector, "_fetch", async (url, options) => {
+    requests.push(url);
+    assert.equal(options.headers["User-Agent"], "AKS-Newsletter-Agent/1.0");
+    assert.equal(options.headers.Accept, "application/json");
+    if (requests.length === 1) return {
+      status: 429, ok: false, headers: { get: () => "2" },
+      body: { destroy: () => { destroyed++; } },
+    };
+    return { status: 200, ok: true };
+  });
+  const responses = await Promise.all(urls.map(url => collector._safeFetch(url, {
+    headers: { Accept: "application/json" },
+  })));
+  assert.deepEqual(requests, [urls[0], urls[0], urls[1]]);
+  assert.deepEqual(sleeps, [250, 2000, 250]);
+  assert.equal(destroyed, 1);
+  assert.ok(responses.every(response => response.ok));
+});
+
+test("Learn retries are bounded and exhausted pages remain failed without blocking later requests", async t => {
+  const collector = new ContentCollector(2026, 12);
+  const sleeps = [];
+  const requests = [];
+  t.mock.method(collector, "_sleep", async ms => { sleeps.push(ms); });
+  t.mock.method(collector, "_fetch", async url => {
+    requests.push(url);
+    return url.endsWith("/failed")
+      ? { status: 429, statusText: "Too Many Requests", ok: false, headers: { get: () => null } }
+      : { status: 200, ok: true };
+  });
+  const [failed, recovered] = await Promise.all(["failed", "next"].map(name =>
+    collector._safeFetch(`https://learn.microsoft.com/en-us/azure/aks/${name}`)));
+  assert.equal(failed, null);
+  assert.ok(recovered.ok);
+  assert.equal(requests.length, 4);
+  assert.deepEqual(sleeps, [250, 1000, 2000, 250]);
+});
+
+test("Learn Retry-After dates are respected and excessive cooldowns are not retried early", async t => {
+  for (const retryAfter of ["Mon, 28 Dec 2026 15:00:03 GMT", "120"]) {
+    const collector = new ContentCollector(2026, 12);
+    const sleeps = [];
+    let calls = 0;
+    t.mock.method(Date, "now", () => Date.parse("Mon, 28 Dec 2026 15:00:00 GMT"));
+    t.mock.method(collector, "_sleep", async ms => { sleeps.push(ms); });
+    t.mock.method(collector, "_fetch", async () => {
+      if (++calls === 1) return { status: 429, ok: false, headers: { get: () => retryAfter } };
+      return { status: 200, ok: true };
+    });
+    const result = await collector._safeFetch("https://learn.microsoft.com/en-us/azure/aks/page");
+    if (retryAfter === "120") {
+      assert.equal(result, null);
+      assert.equal(calls, 1);
+      assert.deepEqual(sleeps, [250]);
+    } else {
+      assert.ok(result.ok);
+      assert.equal(calls, 2);
+      assert.deepEqual(sleeps, [250, 3000]);
+    }
+    t.mock.restoreAll();
+  }
+});
+
+test("collection does not retry non-Learn rate limits or permanent Learn HTTP failures", async t => {
+  const collector = new ContentCollector(2026, 12);
+  let calls = 0;
+  t.mock.method(collector, "_sleep", async () => {});
+  t.mock.method(collector, "_fetch", async url => {
+    calls++;
+    return { status: url.includes("learn.microsoft.com") ? 404 : 429, ok: false, statusText: "Failed" };
+  });
+  assert.equal(await collector._safeFetch("https://example.com/page"), null);
+  assert.equal(await collector._safeFetch("https://learn.microsoft.com/en-us/azure/aks/missing"), null);
+  assert.equal(calls, 2);
+});
+
 test("Learn extraction includes title and body in separate content containers and rejects old title-only baselines", () => {
   const url = "https://learn.microsoft.com/en-us/azure/aks/sandbox";
   const html = learnPage("Sandbox", "2026-11-23")
