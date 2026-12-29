@@ -200,6 +200,52 @@ test("documentation review recovers a valid JSON array followed by trailing mode
   assert.equal(item.contentReview.category, "technical");
 });
 
+test("December Learn review preserves valid siblings and retries only failed articles after malformed JSON", async () => {
+  const edition = { year: 2026, month: 12 };
+  const quotes = [
+    "Create a node auto-provisioning (NAP) cluster in a custom virtual network in Azure Kubernetes Service (AKS)",
+    "Configure node disruption policies for node auto-provisioning (NAP) nodes in Azure Kubernetes Service (AKS)",
+  ];
+  const pages = ["custom-vnet", "disruption"].map((slug, id) => documentationPage(
+    `https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-${slug}`,
+    `<html><head><meta name="updated_at" content="2026-12-14"><meta name="ms.date" content="2026-12-14"></head>
+     <body><main><div class="content"><h1>NAP ${slug}</h1><p>${quotes[id]}</p></div></main></body></html>`));
+  const items = pages.map(page => documentationUpdate(page));
+  const valid = { id: 0, category: "technical", summary: quotes[0], quotes: [quotes[0]] };
+  const responses = [JSON.stringify([valid, { ...valid, id: 1 }]), '[{"id" 0}]', '[{"summary" "broken"}]'];
+  const requests = [];
+  await reviewDocumentationContent(items, pages, edition, {
+    callCopilot: async messages => {
+      requests.push(JSON.parse(messages[1].content).map(article => article.title));
+      return responses.shift();
+    },
+  });
+  assert.deepEqual(requests, [pages.map(page => page.title), [pages[1].title], [pages[1].title]]);
+  assert.deepEqual(documentationPublication(items, edition).eligible, [items[0]]);
+  assert.equal(items[1].contentReview.category, "uncertain");
+  assert.deepEqual(items[1].contentReview.quotes, []);
+  await reviewDocumentationContent(items, pages, edition, {
+    callCopilot: async () => JSON.stringify([{ ...valid, summary: quotes[1], quotes: [quotes[1]] }]),
+  });
+  assert.deepEqual(documentationPublication(items, edition).eligible, items);
+});
+
+test("malformed or incomplete responses never publish a summary; provider outages still fail", async () => {
+  const page = documentationPage("https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-disruption",
+    `<html><head><meta name="updated_at" content="2026-12-14"><meta name="ms.date" content="2026-12-14"></head>
+     <body><main><div class="content"><h1>NAP</h1><p>Configure node disruption policies for NAP nodes.</p></div></main></body></html>`);
+  const edition = { year: 2026, month: 12 };
+  for (const raw of ['[{"id" 0}]', "{}", "[null]", "[]"]) {
+    const item = documentationUpdate(page);
+    await reviewDocumentationContent([item], [page], edition, { callCopilot: async () => raw });
+    assert.equal(item.contentReview.category, "uncertain");
+    assert.equal(documentationPublication([item], edition).eligible.length, 0);
+  }
+  await assert.rejects(reviewDocumentationContent([documentationUpdate(page)], [page], edition, {
+    callCopilot: async () => { throw new Error("Provider unavailable"); },
+  }), /Provider unavailable/);
+});
+
 test("repeated invalid documentation review falls back safely to uncertain", async () => {
   const url = "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-custom-vnet";
   const page = documentationPage(url, `<html><head><meta name="updated_at" content="2026-12-14">
