@@ -420,6 +420,29 @@ test("unsupported evidence hosts block verification before making a network requ
   await assert.rejects(verifyNewsletter("* **[Unsafe](https://127.0.0.1/test)**: Text.", collected), /Unsupported evidence URL/);
 });
 
+test("Microsoft Foundry devblogs is an allowed official evidence host", async () => {
+  const foundryUrl = "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/";
+  const text = `* **[Hosted agents](https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/)**: Hosted agents on your own AKS cluster are in public preview.`;
+  const report = await verifyNewsletter(text, collected, {
+    fetchEvidence: async () => ({
+      url: foundryUrl,
+      text: "December 7th, 2026. Hosted agents on your own AKS cluster, in public preview. You can deploy container images to a dedicated agent node pool.",
+      fetchedAt: "2026-12-29T00:00:00Z",
+    }),
+    callCopilot: async messages => JSON.stringify(JSON.parse(messages[1].content).units.map(unit => ({
+      id: unit.id,
+      verdict: "supported",
+      reason: "The official Foundry article states the public-preview status.",
+      claims: [{
+        claim: "Hosted agents on your own AKS cluster are in public preview.",
+        sourceId: "s1",
+        quote: "Hosted agents on your own AKS cluster, in public preview.",
+      }],
+    }))),
+  });
+  assert.equal(report.status, "passed");
+});
+
 test("documentation selection evidence is bound to the collected classification at publication", async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "newsletter-doc-selection-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

@@ -23,6 +23,7 @@ const LEGACY_CONTENT_HASHES = Object.freeze({
 });
 const SOURCE_HOSTS = new Set([
   "learn.microsoft.com", "azure.microsoft.com", "www.microsoft.com",
+  "devblogs.microsoft.com",
   "blog.aks.azure.com", "techcommunity.microsoft.com", "github.com",
   "api.github.com", "raw.githubusercontent.com", "aka.ms",
   "www.youtube.com", "youtube.com", "youtu.be",
