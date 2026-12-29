@@ -890,6 +890,11 @@ test("Tavily search uses the exact month window, source domains, and published d
       requests.push({ url, options });
       return { json: async () => ({ results: [
         {
+          title: "Azure Kubernetes Service (AKS) | Microsoft Azure Blog",
+          url: "https://azure.microsoft.com/en-us/blog/product/azure-kubernetes-service-aks?ep_filter_category=containers",
+          published_date: "2026-11-18",
+        },
+        {
           title: "AKS networking update",
           url: "https://techcommunity.microsoft.com/blog/aksblog/123",
           content: "Azure Kubernetes Service AKS networking changes.",
