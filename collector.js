@@ -1133,6 +1133,7 @@ class ContentCollector {
           try { parsedUrl = new URL(url); }
           catch { continue; }
           if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== domain) continue;
+          if (domain === "azure.microsoft.com" && /\/blog\/product\//i.test(parsedUrl.pathname)) continue;
           if (url.includes("/category/") || url.includes("/tag/") || url.includes("/search")) continue;
           const officialBlogUrl =
             parsedUrl.hostname === "devblogs.microsoft.com" && parsedUrl.pathname.startsWith("/foundry/");

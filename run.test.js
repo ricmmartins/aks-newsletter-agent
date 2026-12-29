@@ -132,6 +132,25 @@ test("rejected descriptions are repaired and both factual reviews are rerun befo
   assert.equal(fs.existsSync(path.join(root, "collected", "2026-10.candidate.md")), false);
 });
 
+test("a malformed networking repair retries with plain prose and preserves the original tracked link", async t => {
+  const { polisher, content } = fixture(t);
+  const prefix = "* **[NAP networking](https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-networking?utm_campaign=2026-12)**: ";
+  const item = prefix + "Node public IPs are unsupported.";
+  const description = "The node public IP restriction applies to dual-stack clusters.";
+  const answers = ["Use `spec.vnetSubnetID`.", "* **[Changed](https://example.com)**: Unsupported.", description];
+  t.mock.method(polisher, "_callModel", async () => answers.shift());
+  let calls = 0;
+  await saveVerifiedPolish(polisher, `${content}\n\n${item}`, async text => {
+    if (!calls++) throw new FactualReviewBlockedError([{
+      unit: { id: "u35", text: item }, reason: "Missing dual-stack scope", sources: [{ id: "s1", text: description }],
+    }]);
+    assert.ok(text.endsWith(prefix + description));
+    return { status: "passed", reviews: [[], []] };
+  });
+  assert.equal(calls, 2);
+  assert.equal(answers.length, 0);
+});
+
 test("rejected closing prose is repaired without changing links and rechecked", async t => {
   const { polisher, content } = fixture(t);
   const candidate = `${content}\n\n## Closing Thoughts\n\nThe edition covers unsupported topics.\n`;
