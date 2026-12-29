@@ -553,12 +553,35 @@ Use plain text, no markup or links, at most 900 characters per summary. Every te
         }
       }
       if (!invalidUrl) break;
-      if (attempt === 2) throw new Error(`Invalid current documentation review: ${invalidUrl}`);
+      if (attempt === 2) {
+        for (let id = 0; id < batch.length; id++) {
+          const matches = output.filter(review => review.id === id);
+          if (matches.length === 1) {
+            const review = matches[0];
+            if (["technical", "uncertain"].includes(review.category) &&
+                typeof review.summary === "string" && review.summary.trim() &&
+                review.summary.length <= 900 && !/[\r\n<>[\]]|https?:\/\//.test(review.summary) &&
+                Array.isArray(review.quotes)) {
+              batch[id].contentReview = {
+                ...review,
+                category: "uncertain",
+                quotes: [],
+                reviewKey: contentReviewKey(batch[id]),
+              };
+            }
+          }
+        }
+        const stillInvalid = batch.filter(item => item.contentReview?.reviewKey !== contentReviewKey(item));
+        if (stillInvalid.length) throw new Error(`Invalid current documentation review: ${stillInvalid.map(item => item.url).join(", ")}`);
+        break;
+      }
       console.warn(`⚠ Invalid current documentation review for ${invalidUrl}; retry ${attempt + 1}/2.`);
     }
     for (let id = 0; id < batch.length; id++) {
       const review = output.find(review => review.id === id);
-      batch[id].contentReview = { ...review, reviewKey: contentReviewKey(batch[id]) };
+      if (batch[id].contentReview?.reviewKey !== contentReviewKey(batch[id])) {
+        batch[id].contentReview = { ...review, reviewKey: contentReviewKey(batch[id]) };
+      }
     }
     if (options.onBatch) await options.onBatch();
     console.log(`Current documentation summaries reviewed: ${Math.min(offset + 4, pending.length)}/${pending.length}`);
