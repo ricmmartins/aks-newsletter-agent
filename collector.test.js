@@ -178,6 +178,25 @@ test("documentation publication uses ms.date and current summaries, never old co
   await assert.rejects(reviewDocumentationContent([{ ...current, contentHash: "a".repeat(64) }], [page], edition), /inconsistent current documentation evidence/);
 });
 
+test("documentation review recovers a valid JSON array followed by trailing model text", async () => {
+  const url = "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-custom-vnet";
+  const quote = "Configure a custom virtual network for node auto-provisioning before creating the cluster.";
+  const page = documentationPage(url, `<html><head><meta name="updated_at" content="2026-12-14">
+    <meta name="ms.date" content="2026-12-03">
+    <meta name="description" content="Metadata description."></head>
+    <body><main><div class="content"><h1>NAP custom VNet</h1><p>${quote}</p></div></main></body></html>`);
+  const item = documentationUpdate(page);
+  await reviewDocumentationContent([item], [page], { year: 2026, month: 12 }, {
+    callCopilot: async () => JSON.stringify([{
+      id: 0,
+      category: "technical",
+      summary: "The article describes custom virtual network configuration before cluster creation.",
+      quotes: [quote],
+    }]) + "\nThe review is complete.",
+  });
+  assert.equal(item.contentReview.category, "technical");
+});
+
 test("invalid documentation review quotes are retried and never accepted", async () => {
   const url = "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-custom-vnet";
   const page = documentationPage(url, `<html><head><meta name="updated_at" content="2026-12-14">
