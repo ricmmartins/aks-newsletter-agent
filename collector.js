@@ -334,55 +334,104 @@ class ContentCollector {
 
     // Use the Azure Updates OData API to get AKS-related updates
     const monthStr = `${this.year}-${String(this.month).padStart(2, "0")}`;
-    const lastDay = new Date(Date.UTC(this.year, this.month, 0)).getDate();
-    const monthEnd = `${monthStr}-${lastDay}`;
-
     const productFilter =
       "products/any(p: p eq 'Azure Kubernetes Service (AKS)')";
-    const dateFilter = [
-      `(generalAvailabilityDate ge '${monthStr}' and generalAvailabilityDate le '${monthEnd}')`,
-      `(previewAvailabilityDate ge '${monthStr}' and previewAvailabilityDate le '${monthEnd}')`,
-      `(privatePreviewAvailabilityDate ge '${monthStr}' and privatePreviewAvailabilityDate le '${monthEnd}')`,
-    ].join(" or ");
+    const odataFilter = encodeURIComponent(productFilter);
+    let primaryStatus = "unavailable";
+    let total = null;
+    let fetched = 0;
+    const seenIds = new Set();
+    for (let skip = 0; skip < 10000; skip += 100) {
+      const apiUrl = `https://www.microsoft.com/releasecommunications/api/v2/azure?$count=true&top=100&$skip=${skip}&$filter=${odataFilter}`;
+      const resp = await this._safeFetch(apiUrl, { headers: { Accept: "application/json" } });
+      if (!resp) break;
+      let data;
+      try { data = await resp.json(); }
+      catch (e) {
+        console.log(`  ⚠ Failed to parse Azure Updates API response: ${e.message}`);
+        break;
+      }
+      if (!data || !Array.isArray(data.value)) {
+        console.log("  ⚠ Azure Updates API response is missing its value array.");
+        break;
+      }
+      primaryStatus = "available";
+      total = Number.isFinite(data["@odata.count"]) ? data["@odata.count"] : total;
+      fetched += data.value.length;
+      for (const item of data.value) {
+        const id = String(item.id || "");
+        if (id && seenIds.has(id)) continue;
+        if (id) seenIds.add(id);
+        const gaDate = item.generalAvailabilityDate || "";
+        const previewDate = item.previewAvailabilityDate || "";
+        const privatePreviewDate = item.privatePreviewAvailabilityDate || "";
+        if (![gaDate, previewDate, privatePreviewDate].some(date => String(date).startsWith(monthStr))) continue;
+        const dateStr = gaDate.startsWith(monthStr)
+          ? gaDate
+          : previewDate.startsWith(monthStr)
+            ? previewDate
+            : privatePreviewDate || "";
+        const description = (item.description || "").replace(/<[^>]+>/g, "").trim();
+        const summary = description.split(/\.\s/)[0] + (description ? "." : "");
+        const lifecycleAnnouncement = /\b(generally available|public preview|in preview)\b/i.test(item.title || "");
+        const describesPriorLimitation = /\b(?:can't|cannot|couldn't|could not|unable to)\b.*\b(?:today|currently|yet)\b/i.test(summary);
 
-    const filter = encodeURIComponent(
-      `${productFilter} and (${dateFilter})`
-    );
-    const apiUrl = `https://www.microsoft.com/releasecommunications/api/v2/azure?$count=true&top=100&$filter=${filter}`;
-
-    const resp = await this._safeFetch(apiUrl, {
-      headers: { Accept: "application/json" },
-    });
-
-    if (resp) {
+        this.collected.azure_updates.push({
+          title: (item.title || "").trim(),
+          url: `https://azure.microsoft.com/en-us/updates/${item.id}/`,
+          date: dateStr,
+          summary: lifecycleAnnouncement && describesPriorLimitation ? "" : summary,
+          suppressGeneratedDescription: lifecycleAnnouncement && describesPriorLimitation,
+          source: "Azure Updates",
+          status: item.status || "",
+          created: item.created || "",
+          modified: item.modified || "",
+          availabilities: Array.isArray(item.availabilities) ? item.availabilities : [],
+        });
+      }
+      if (!data.value.length || (total !== null && skip + data.value.length >= total)) break;
+    }
+    if (primaryStatus === "available" && total !== null && fetched < total) primaryStatus = "partial";
+    if (primaryStatus === "unavailable") {
       try {
-        const data = await resp.json();
-        for (const item of data.value || []) {
-          const gaDate = item.generalAvailabilityDate || "";
-          const previewDate = item.previewAvailabilityDate || "";
-          const dateStr = gaDate.startsWith(monthStr)
-            ? gaDate
-            : previewDate.startsWith(monthStr)
-              ? previewDate
-              : item.privatePreviewAvailabilityDate || "";
-          const description = (item.description || "").replace(/<[^>]+>/g, "").trim();
-          const summary = description.split(/\.\s/)[0] + (description ? "." : "");
-          const lifecycleAnnouncement = /\b(generally available|public preview|in preview)\b/i.test(item.title || "");
-          const describesPriorLimitation = /\b(?:can't|cannot|couldn't|could not|unable to)\b.*\b(?:today|currently|yet)\b/i.test(summary);
-
-          this.collected.azure_updates.push({
-            title: (item.title || "").trim(),
-            url: `https://azure.microsoft.com/en-us/updates/${item.id}/`,
-            date: dateStr,
-            summary: lifecycleAnnouncement && describesPriorLimitation ? "" : summary,
-            suppressGeneratedDescription: lifecycleAnnouncement && describesPriorLimitation,
-            source: "Azure Updates",
+        const rss = await this._safeFetch("https://www.microsoft.com/releasecommunications/api/v2/azure/rss", {
+          headers: { Accept: "application/rss+xml, application/xml" },
+        });
+        if (rss) {
+          const $ = cheerio.load(await rss.text(), { xmlMode: true });
+          let rssMatches = 0;
+          $("item").each((_, element) => {
+            const title = $(element).find("title").text().trim();
+            const description = $(element).find("description").text().trim();
+            const pubDate = $(element).find("pubDate").text().trim();
+            const guid = $(element).find("guid").text().trim();
+            if (!title || !guid || !pubDate) return;
+            let parsedDate;
+            try { parsedDate = new Date(pubDate).toISOString(); }
+            catch { return; }
+            if (!parsedDate.startsWith(monthStr)) return;
+            const explicitAks = /\b(?:AKS|Azure Kubernetes Service)\b/i.test(`${title} ${description}`);
+            if (!explicitAks) return;
+            const url = `https://azure.microsoft.com/en-us/updates/${guid}/`;
+            if (this.collected.azure_updates.some(item => item.url === url)) return;
+            this.collected.azure_updates.push({
+              title,
+              url,
+              date: parsedDate.slice(0, 10),
+              summary: description.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+              source: "Azure Updates RSS",
+              sourceUrl: "https://www.microsoft.com/releasecommunications/api/v2/azure/rss",
+            });
+            rssMatches++;
           });
+          if (rssMatches) primaryStatus = "partial";
         }
       } catch (e) {
-        console.log(`  ⚠ Failed to parse API response: ${e.message}`);
+        console.log(`  ⚠ Azure Updates RSS fallback failed: ${e.message}`);
       }
     }
+    this.collected.metadata.azureUpdatesStatus = primaryStatus;
+    this.collected.metadata.azureUpdatesCoverage = { status: primaryStatus, total, fetched };
 
     // Supplement with items from release notes
     await this._extractUpdatesFromReleases();

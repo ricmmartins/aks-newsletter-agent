@@ -178,6 +178,42 @@ test("documentation publication uses ms.date and current summaries, never old co
   await assert.rejects(reviewDocumentationContent([{ ...current, contentHash: "a".repeat(64) }], [page], edition), /inconsistent current documentation evidence/);
 });
 
+test("invalid documentation review quotes are retried and never accepted", async () => {
+  const url = "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-custom-vnet";
+  const page = documentationPage(url, `<html><head><meta name="updated_at" content="2026-12-14">
+    <meta name="ms.date" content="2026-12-03">
+    <meta name="description" content="Current metadata description."></head>
+    <body><main><div class="content"><h1>NAP custom VNet</h1>
+    <p>Configure a custom virtual network for node auto-provisioning before creating the cluster.</p></div></main></body></html>`);
+  const item = documentationUpdate(page);
+  let calls = 0;
+  await reviewDocumentationContent([item], [page], { year: 2026, month: 12 }, {
+    callCopilot: async () => {
+      calls++;
+      return JSON.stringify([{ id: 0, category: "technical",
+        summary: "The article describes custom virtual network configuration.",
+        quotes: calls === 1
+          ? ["A fabricated quote that is not present in the article."]
+          : ["Configure a custom virtual network for node auto-provisioning before creating the cluster."],
+      }]);
+    },
+  });
+  assert.equal(calls, 2);
+  assert.equal(item.contentReview.category, "technical");
+
+  calls = 0;
+  await assert.rejects(reviewDocumentationContent([{ ...item, contentReview: undefined }], [page], { year: 2026, month: 12 }, {
+    callCopilot: async () => {
+      calls++;
+      return JSON.stringify([{ id: 0, category: "technical",
+        summary: "The article describes custom virtual network configuration.",
+        quotes: ["A fabricated quote that is not present in the article."],
+      }]);
+    },
+  }), /Invalid current documentation review/);
+  assert.equal(calls, 3);
+});
+
 test("Learn monthly candidates use ms.date even when updated_at falls in another month", async () => {
   const collector = new ContentCollector(2026, 11);
   const result = await collectLearnDocumentation(async url => ({
@@ -638,6 +674,75 @@ test("GA announcement summaries do not publish pre-release limitations as curren
   assert.match(section, /Generally Available: Confidential VMs with Intel TDX support on AKS/);
   assert.doesNotMatch(section, /can't run|only support AMD/);
   assert.doesNotMatch(section, /\[NEEDS DESCRIPTION\]/);
+});
+
+test("Azure Updates RSS is a labeled fallback only when the OData source is unavailable", async () => {
+  const collector = new ContentCollector(2026, 12);
+  collector._safeFetch = async url => {
+    if (url.includes("/rss")) return {
+      text: async () => `<rss><channel>
+        <item><guid>100</guid><title>[In preview] AKS preview update</title>
+          <description>Azure Kubernetes Service AKS update.</description>
+          <pubDate>Mon, 07 Dec 2026 12:00:00 Z</pubDate></item>
+        <item><guid>101</guid><title>[Launched] SQL Database update</title>
+          <description>Database update for Azure SQL Database.</description>
+          <pubDate>Tue, 08 Dec 2026 12:00:00 Z</pubDate></item>
+      </channel></rss>`,
+    };
+    return null;
+  };
+  await collector.collectAzureUpdates();
+  const rssItems = collector.collected.azure_updates.filter(item => item.source === "Azure Updates RSS");
+  assert.equal(rssItems.length, 1);
+  assert.equal(rssItems[0].url, "https://azure.microsoft.com/en-us/updates/100/");
+  assert.equal(rssItems[0].date, "2026-12-07");
+  assert.equal(collector.collected.metadata.azureUpdatesStatus, "partial");
+});
+
+test("Azure Updates pagination retrieves every AKS product page and filters availability dates locally", async () => {
+  const collector = new ContentCollector(2026, 12);
+  const requests = [];
+  collector._safeFetch = async (url) => {
+    requests.push(url);
+    if (url.includes("$skip=0")) return {
+      json: async () => ({
+        "@odata.count": 101,
+        value: [{
+          id: "1",
+          title: "Public Preview: December AKS update",
+          description: "<p>AKS preview update.</p>",
+          products: ["Azure Kubernetes Service (AKS)"],
+          previewAvailabilityDate: "2026-12",
+          generalAvailabilityDate: null,
+          privatePreviewAvailabilityDate: null,
+          status: "In preview",
+        }],
+      }),
+    };
+    if (url.includes("$skip=100")) return {
+      json: async () => ({
+        "@odata.count": 101,
+        value: [{
+          id: "2",
+          title: "Generally Available: November AKS update",
+          description: "<p>Older AKS update.</p>",
+          products: ["Azure Kubernetes Service (AKS)"],
+          previewAvailabilityDate: null,
+          generalAvailabilityDate: "2026-11",
+          privatePreviewAvailabilityDate: null,
+          status: "Launched",
+        }],
+      }),
+    };
+    return { json: async () => ({ "@odata.count": 101, value: [] }) };
+  };
+  await collector.collectAzureUpdates();
+  assert.equal(requests.length, 2);
+  assert.ok(requests.every(url => url.includes("top=100") && url.includes("Azure%20Kubernetes%20Service")));
+  assert.equal(collector.collected.azure_updates.filter(item => item.source === "Azure Updates").length, 1);
+  assert.equal(collector.collected.azure_updates[0].id, undefined);
+  assert.equal(collector.collected.azure_updates[0].date, "2026-12");
+  assert.equal(collector.collected.metadata.azureUpdatesStatus, "partial");
 });
 
 test("Microsoft Foundry feed adds the official AKS public-preview announcement and rejects unrelated or out-of-window posts", async () => {
