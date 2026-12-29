@@ -35,6 +35,51 @@ test("two separate passes must cover the entire text and quotes must match fetch
   assert.equal(report.status, "passed");
 });
 
+test("a quoted report of contradictory Learn guidance can pass without asserting which behavior is correct", async () => {
+  const localDnsUrl = "https://learn.microsoft.com/en-us/azure/aks/localdns-custom";
+  const compatibilityQuote = "In Preferred mode, AKS enables LocalDNS only if the node pool and cluster pass the required compatibility checks.";
+  const bestPracticesQuote = "The Preferred mode validates your configuration without enabling LocalDNS, allowing you to catch configuration errors early without impacting your cluster.";
+  const sourceText = `${compatibilityQuote} ${bestPracticesQuote}`;
+  const text = `* **[Configure LocalDNS in Azure Kubernetes Service (AKS)](${localDnsUrl})**: The Learn article gives conflicting guidance for Preferred LocalDNS. Its compatibility section says AKS enables LocalDNS when the required checks pass, while its best-practices section says Preferred validates configuration without enabling LocalDNS. The article does not resolve which statement applies.`;
+  const prompts = [];
+  const report = await verifyNewsletter(text, {
+    metadata: { year: 2026, month: 12 }, azure_updates: [],
+  }, {
+    fetchEvidence: async () => ({ url: localDnsUrl, text: sourceText, fetchedAt: "2026-12-28T00:00:00Z" }),
+    callCopilot: async messages => {
+      prompts.push(messages[0].content);
+      const unit = JSON.parse(messages[1].content).units[0];
+      return JSON.stringify([{
+        id: unit.id, verdict: "supported",
+        reason: "The newsletter reports the conflict between two statements in the article without asserting runtime behavior.",
+        claims: [
+          { claim: "The compatibility section says LocalDNS enables when checks pass.", sourceId: "s1", quote: compatibilityQuote },
+          { claim: "The best-practices section says Preferred validates without enabling.", sourceId: "s1", quote: bestPracticesQuote },
+        ],
+      }]);
+    },
+  });
+  assert.equal(report.reviews.length, 2);
+  assert.equal(prompts.length, 2);
+  assert.ok(prompts.every(prompt => /source itself is inconsistent/i.test(prompt)));
+  assert.ok(prompts.every(prompt => /underlying product behavior remains uncertain or unsupported/i.test(prompt)));
+});
+
+test("contradictory documentation cannot support a definitive product-behavior claim", async () => {
+  const localDnsUrl = "https://learn.microsoft.com/en-us/azure/aks/localdns-custom";
+  const sourceText = "In Preferred mode, AKS enables LocalDNS only if the node pool and cluster pass the required compatibility checks. The Preferred mode validates your configuration without enabling LocalDNS, allowing you to catch configuration errors early without impacting your cluster.";
+  const text = `* **[Configure LocalDNS in Azure Kubernetes Service (AKS)](${localDnsUrl})**: AKS always enables LocalDNS in Preferred mode when compatibility checks pass.`;
+  await assert.rejects(verifyNewsletter(text, {
+    metadata: { year: 2026, month: 12 }, azure_updates: [],
+  }, {
+    fetchEvidence: async () => ({ url: localDnsUrl, text: sourceText, fetchedAt: "2026-12-28T00:00:00Z" }),
+    callCopilot: async messages => JSON.stringify(JSON.parse(messages[1].content).units.map(unit => ({
+      id: unit.id, verdict: "unsupported",
+      reason: "The same source contradicts this definitive behavior claim.", claims: [],
+    }))),
+  }), FactualReviewBlockedError);
+});
+
 test("factual review runs at most two batches concurrently without mixing passes or reordering units", async () => {
   const text = Array.from({ length: 13 }, (_, index) => `* **[Item ${index}](${url})**: A sourced claim.`).join("\n\n");
   let active = 0;
