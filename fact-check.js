@@ -479,7 +479,7 @@ Explicit statements in fetched official source titles and publication metadata a
           try { review = JSON.parse(response); }
           catch { throw new FactualReviewInvalidError("Factual reviewer returned invalid JSON; verification blocked."); }
           if (!Array.isArray(review) || review.length !== batch.length ||
-              batch.some(unit => review.filter(result => result.id === unit.id).length !== 1)) {
+              batch.some(unit => review.filter(result => result?.id === unit.id).length !== 1)) {
             throw new FactualReviewInvalidError("Factual review omitted or duplicated content units.");
           }
           const batchFailures = [];
@@ -495,6 +495,13 @@ Explicit statements in fetched official source titles and publication metadata a
         } catch (error) {
           if (!(error instanceof FactualReviewInvalidError)) throw error;
           if (attempt === 2) {
+            if (batch.length > 1) {
+              console.warn(`⚠️ Invalid factual review (${error.message}); rechecking smaller batches.`);
+              const middle = Math.ceil(batch.length / 2);
+              const left = await reviewBatch(batch.slice(0, middle));
+              const right = await reviewBatch(batch.slice(middle));
+              return { review: [...left.review, ...right.review], failures: [...left.failures, ...right.failures] };
+            }
             if (error.detail) console.error(`Invalid citation details: ${JSON.stringify(error.detail)}`);
             throw error;
           }
