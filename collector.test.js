@@ -529,7 +529,8 @@ test("dated engineering notices are independent of release collection and retain
   assert.match(collector.collected.behavioral_changes[0].comparisonContext, /may repeat an earlier announcement/);
   const generator = new NewsletterGenerator(2026, 11);
   generator.data = collector.collected;
-  assert.match(generator.generateBehavioralChanges(), /may describe future changes/);
+  assert.match(generator.generateBehavioralChanges(), /June 1, 2027/);
+  assert.doesNotMatch(generator.generateBehavioralChanges(), /repeat earlier announcements/);
 });
 
 test("documentation section reports unavailable tracking instead of claiming no updates", () => {
@@ -572,14 +573,25 @@ test("intro highlights selected Azure Updates without claiming monthly totals or
   };
 
   const intro = generator.generateIntro();
-  assert.match(intro, /Azure Updates announcements in this edition/);
+  assert.match(intro, /Announcement highlights:/);
   assert.match(intro, /\*\*Generally Available: Feature A\*\*/);
   assert.match(intro, /\*\*Public Preview: Feature B\*\*/);
   assert.match(intro, /\*\*Preview feature C updated\*\*/);
   assert.doesNotMatch(intro, /This month brings|enters public preview|is now generally available/);
 
   generator.data.azure_updates = [];
-  assert.doesNotMatch(generator.generateIntro(), /Azure Updates announcements/);
+  assert.doesNotMatch(generator.generateIntro(), /Announcement highlights:/);
+});
+
+test("Foundry announcement is not attributed to Azure Updates or duplicated as a blog", () => {
+  const generator = new NewsletterGenerator(2026, 12);
+  const url = "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview";
+  const title = "Hosted agents on your own AKS cluster, in public preview";
+  generator.data = { azure_updates: [{ title, url: url + "/", source: "Microsoft Foundry Blog" }],
+    techcommunity_search: [{ title, url }] };
+  assert.doesNotMatch(generator.generateIntro(), /Azure Updates/);
+  assert.ok(generator.generatePreviewAnnouncements().includes(url));
+  assert.doesNotMatch(generator.generateCommunityBlogs(), /hosted-agents/);
 });
 
 test("empty sections and closing do not claim comprehensive monthly coverage", () => {

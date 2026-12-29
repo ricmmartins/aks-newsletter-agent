@@ -35,6 +35,23 @@ test("two separate passes must cover the entire text and quotes must match fetch
   assert.equal(report.status, "passed");
 });
 
+test("invalid multi-item review splits without losing a rejection or skipping either pass", async () => {
+  const text = `${content}\n\n${content.replace("NAP]", "Other NAP]")}`;
+  let reject = true;
+  const options = { fetchEvidence, callCopilot: async messages => {
+    const { units } = JSON.parse(messages[1].content);
+    if (units.length > 1) return "invalid JSON";
+    if (reject && units[0].id === "u2") return JSON.stringify([{
+      id: "u2", verdict: "unsupported", reason: "Scope not established.", claims: [],
+    }]);
+    return JSON.stringify(supported(units));
+  } };
+  await assert.rejects(verifyNewsletter(text, collected, options), /blocked u2/);
+  reject = false;
+  const report = await verifyNewsletter(text, collected, options);
+  assert.deepEqual(report.reviews.map(pass => pass.map(unit => unit.id)), [["u1", "u2"], ["u1", "u2"]]);
+});
+
 test("a quoted report of contradictory Learn guidance can pass without asserting which behavior is correct", async () => {
   const localDnsUrl = "https://learn.microsoft.com/en-us/azure/aks/localdns-custom";
   const compatibilityQuote = "In Preferred mode, AKS enables LocalDNS only if the node pool and cluster pass the required compatibility checks.";

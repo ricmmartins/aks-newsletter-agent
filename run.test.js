@@ -7,6 +7,8 @@ const { NewsletterPolisher } = require("./polisher");
 const { verifyAndSaveReport, saveVerifiedPolish, prepareDocumentationSummaries } = require("./run");
 const { assertVerified, FactualReviewBlockedError, verifyNewsletter } = require("./fact-check");
 const { documentationPage } = require("./learn-docs");
+const { NewsletterGenerator } = require("./generator");
+const { unitsFromMarkdown } = require("./fact-check");
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "newsletter-runner-"));
@@ -46,6 +48,11 @@ test("generate-without-polish still reviews and retains all target-month documen
   assert.equal(data.aks_docs_commits.length, 23);
   assert.equal(data.aks_docs_commits.filter(item => item.contentReview?.category === "technical").length, 23);
   assert.equal(data.metadata.documentationListingMode, "editorial-date-content");
+  const generator = new NewsletterGenerator(2026, 12);
+  generator.data = data;
+  const articles = unitsFromMarkdown(generator.generateDocumentationUpdates()).filter(unit => unit.text.startsWith("* **["));
+  assert.equal(articles.length, 23);
+  assert.ok(articles.every(unit => !unit.text.includes("\n")));
 });
 
 test("a failed recheck revokes previous approval and preserves the existing edition", async t => {

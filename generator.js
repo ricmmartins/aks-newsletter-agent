@@ -8,6 +8,15 @@ const path = require("path");
 const { SECTION_HEADERS, SOURCES, AKS_COMMUNITY_PATTERNS } = require("./config");
 const { documentationPublication, editorialDate } = require("./learn-docs");
 
+function isGA(item) {
+  const title = (item.title || "").toLowerCase();
+  return title.includes("generally available") || title.split(/\s+/).includes("ga");
+}
+
+function isPreview(item) {
+  return (item.title || "").toLowerCase().includes("preview");
+}
+
 class NewsletterGenerator {
   constructor(year, month, collectedDir = "collected", outputDir = "newsletters") {
     this.year = year;
@@ -113,23 +122,18 @@ class NewsletterGenerator {
 
   generateIntro() {
     const updates = this.data.azure_updates || [];
-    const gaItems = updates.filter((u) => {
-      const lower = (u.title || "").toLowerCase();
-      return lower.includes("generally available") || lower.split(/\s+/).includes("ga");
-    });
-    const previewItems = updates.filter((u) =>
-      (u.title || "").toLowerCase().includes("preview")
-    );
+    const gaItems = updates.filter(isGA);
+    const previewItems = updates.filter(isPreview);
 
     const lines = [];
     lines.push(
-      `Welcome to the ${this.monthName} ${this.year} edition of the AKS Newsletter.`
+      `Welcome to ${this.monthName} ${this.year}.`
     );
     lines.push("");
 
     // Summarize the key highlights
     if (gaItems.length || previewItems.length) {
-      lines.push("Highlights from the Azure Updates announcements in this edition include:");
+      lines.push("Announcement highlights:");
       lines.push("");
 
       // List top GA and preview items without implying a complete monthly count.
@@ -167,6 +171,7 @@ class NewsletterGenerator {
         lines.push(`These articles have an editorial ms.date in ${this.monthName} ${this.year}. Summaries describe current documentation, not features launched this month.\n`);
         for (const item of groups.eligible) {
           lines.push(this._formatEntry({ ...item, summary: item.contentReview.summary, summaryIsMetadata: false }));
+          lines.push("");
         }
       } else {
         lines.push(`No documentation articles qualified for this section with a reviewed summary and an editorial ms.date in ${this.monthName} ${this.year}.\n`);
@@ -177,9 +182,7 @@ class NewsletterGenerator {
 
   generatePreviewAnnouncements() {
     const lines = [`## ${SECTION_HEADERS.preview_announcements}\n`];
-    const updates = (this.data.azure_updates || []).filter((u) =>
-      (u.title || "").toLowerCase().includes("preview")
-    );
+    const updates = (this.data.azure_updates || []).filter(isPreview);
 
     if (!updates.length) {
       lines.push("No announcements are listed in this section.\n");
@@ -194,10 +197,7 @@ class NewsletterGenerator {
 
   generateGAAnnouncements() {
     const lines = [`## ${SECTION_HEADERS.ga_announcements}\n`];
-    const updates = (this.data.azure_updates || []).filter((u) => {
-      const lower = (u.title || "").toLowerCase();
-      return lower.includes("generally available") || lower.split(/\s+/).includes("ga");
-    });
+    const updates = (this.data.azure_updates || []).filter(isGA);
 
     if (!updates.length) {
       lines.push("No announcements are listed in this section.\n");
@@ -220,7 +220,7 @@ class NewsletterGenerator {
 
     if (allChanges.length) {
       if (allChanges.some(item => item.operationalNotice || item.documentationNotice)) {
-        lines.push("Operational notices below may describe future changes or repeat earlier announcements; use their stated effective dates.\n");
+        lines.push("Check the effective dates in each source before planning an upgrade.\n");
       }
       allChanges.forEach((item) => {
         lines.push(this._formatEntry(item));
@@ -251,15 +251,15 @@ class NewsletterGenerator {
 
     // AKS blog posts are always relevant; for TechCommunity posts,
     // re-check the title for AKS relevance to filter out tangential matches
-    if (!blogs.length) {
-      lines.push("No community blog posts are listed in this section.\n");
-    } else {
-      const seen = new Set();
+    if (blogs.length) {
+      const seen = new Set((this.data.azure_updates || [])
+        .filter(item => item.url && (isGA(item) || isPreview(item)))
+        .map(item => item.url.replace(/\/$/, "")));
       blogs.forEach((item) => {
         const techCommunityId = item.url && /techcommunity\.microsoft\.com/i.test(item.url)
           ? new URL(item.url).pathname.match(/\/(\d+)\/?$/)?.[1]
           : null;
-        const dedupeKey = techCommunityId ? `techcommunity:${techCommunityId}` : item.url;
+        const dedupeKey = techCommunityId ? `techcommunity:${techCommunityId}` : item.url?.replace(/\/$/, "");
         if (item.url && !seen.has(dedupeKey)) {
           seen.add(dedupeKey);
           const title = (item.title || "").toLowerCase();
@@ -276,6 +276,7 @@ class NewsletterGenerator {
         }
       });
     }
+    if (lines.length === 1) lines.push("No community blog posts are listed in this section.\n");
     return lines.join("\n");
   }
 
@@ -376,30 +377,7 @@ class NewsletterGenerator {
     }
 
     if (themes.length) {
-      lines.push(
-        `This edition brings together AKS announcements and community resources.`
-      );
-      lines.push("");
-      lines.push(`The strongest threads in this edition were ${this._joinList(themes)}.`);
-      lines.push("");
-      const sectionNames = [
-        ["behavioral_changes", "behavioral changes"],
-        ["aks_docs_commits", "documentation improvements"],
-        ["aks_blog", "community perspectives"],
-        ["youtube", "hands-on videos"],
-      ];
-      const coveredSections = sectionNames
-        .filter(([key]) => this.data[key]?.length)
-        .map(([, label]) => label);
-      if (coveredSections.length) {
-        lines.push(`The supporting coverage spans ${this._joinList(coveredSections)}, giving platform teams both the product changes and the context to act on them.`);
-      }
-    } else {
-      lines.push(
-        `${this.monthName} ${this.year} brought new AKS updates across the areas covered in this edition.`
-      );
-      lines.push("");
-      lines.push("The release notes, documentation, and community material provide the practical context for evaluating what matters to each cluster and workload.");
+      lines.push(`Which areas need a closer look in your environment? Consider ${this._joinList(themes)}.`);
     }
 
     lines.push("");
