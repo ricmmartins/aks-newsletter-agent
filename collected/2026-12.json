@@ -3,7 +3,7 @@
     "year": 2026,
     "month": 12,
     "monthName": "December",
-    "collectedAt": "2026-12-29T00:24:23.636Z",
+    "collectedAt": "2026-12-29T18:57:12.356Z",
     "windowStart": "2026-12-01T00:00:00.000Z",
     "windowEnd": "2026-12-31T23:59:59.000Z",
     "documentationUpdatesStatus": "available",
@@ -355,7 +355,14 @@
       "unusableEditorialDates": [],
       "supplementalPages": 0
     },
-    "documentationListingMode": "editorial-date-content"
+    "documentationListingMode": "editorial-date-content",
+    "azureUpdatesStatus": "available",
+    "azureUpdatesCoverage": {
+      "status": "available",
+      "total": 635,
+      "fetched": 635
+    },
+    "microsoftFoundryBlogStatus": "available"
   },
   "aks_blog": [
     {
@@ -366,7 +373,16 @@
       "source": "AKS Engineering Blog"
     }
   ],
-  "azure_updates": [],
+  "azure_updates": [
+    {
+      "title": "Hosted agents on your own AKS cluster, in public preview",
+      "url": "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/",
+      "date": "2026-12-07T21:32:38.000Z",
+      "summary": "Hosted agents in Foundry Agent Service can now be deployed to your own Azure Kubernetes Service (AKS) cluster, in public preview. Foundry manages and invokes the agents with the same APIs, azd flow and endpoint; the compute runs on your cluster. Here's how it works and how to get started.",
+      "source": "Microsoft Foundry Blog",
+      "sourceUrl": "https://devblogs.microsoft.com/foundry/feed/"
+    }
+  ],
   "aks_releases": [],
   "aks_docs_commits": [
     {
@@ -378,7 +394,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-14T18:05:00Z. Editorial ms.date: 2026-12-03T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-14T18:05:00Z. Editorial ms.date: 2026-12-03T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 0,
+        "category": "technical",
+        "summary": "The Agent Sandbox extension preview supports warm pools that maintain ready Sandboxes for agent sessions; warm Sandboxes consume compute resources even when idle. Add an application-specific readiness probe to the template so the pool doesn't report an environment ready before it can accept work.",
+        "quotes": [
+          "A warm pool keeps Sandboxes running before an agent requests them, reducing the need to wait for a new environment to start.",
+          "Warm Sandboxes consume compute resources even when no agent is using them.",
+          "Before applying this template, add a container readinessProbe that checks whether your application finishes initialization and can accept work.",
+          "Without it, the pool can report an environment as Ready before the application is usable."
+        ],
+        "reviewKey": "3a655100942b1c9574564b00e8bf7dceac1d1b51effe62d486cab3ba3c1760b9"
+      }
     },
     {
       "title": "Analyze GPU profiling flame graphs on Azure Kubernetes Service (AKS) (Preview)",
@@ -389,7 +417,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-03T18:06:00Z. Editorial ms.date: 2026-12-01T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-03T18:06:00Z. Editorial ms.date: 2026-12-01T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 1,
+        "category": "technical",
+        "summary": "In GPU profiling flame graphs, use self allocation to identify where captured allocation bytes originate; total allocation includes child calls. Allocation profiles don't show how much memory remains allocated, so compare them with GPU memory metrics.",
+        "quotes": [
+          "Self is the resource consumed directly by the function, excluding its child functions.",
+          "Total is the resource consumed by a function and everything it calls.",
+          "They don't reconstruct earlier allocations or show how much memory is still allocated.",
+          "Use self allocation to find paths whose allocation volume changes, then check per-process and device-level memory metrics to determine whether live memory use also changes."
+        ],
+        "reviewKey": "87f5205ed1f1578d1c2405dcada1a9b7fcff5997f60e09de8ed7bc25b40848ff"
+      }
     },
     {
       "title": "Use the cluster autoscaler in Azure Kubernetes Service (AKS)",
@@ -400,7 +440,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-11T18:12:00Z. Editorial ms.date: 2026-12-11T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-11T18:12:00Z. Editorial ms.date: 2026-12-11T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 2,
+        "category": "technical",
+        "summary": "Deallocated nodes in pools without the cluster autoscaler count as unready and can pause autoscaling across the cluster if they exceed both unready thresholds. To avoid or resolve this condition, use Scale-down Mode Delete for those pools, scale up or delete pools with deallocated nodes, or enable autoscaling on pools using Deallocate.",
+        "quotes": [
+          "Node pools without the cluster autoscaler (manually scaled node pools, or node pools where the cluster autoscaler was disabled while deallocated nodes existed): Deallocated nodes count as unready nodes.",
+          "If a node pool without the cluster autoscaler has enough deallocated nodes to exceed the unready thresholds, the cluster autoscaler pauses scale-up and scale-down for all node pools in the cluster, including node pools that it manages.",
+          "Use Scale-down Mode Delete for node pools that don't use the cluster autoscaler, or scale up or delete node pools that have deallocated nodes.",
+          "Enable the cluster autoscaler on node pools that use Scale-down Mode Deallocate."
+        ],
+        "reviewKey": "fa7b37a7e944d34c5460dc71612a04e60518d3484a6d4329786ecd798ec1e9ac"
+      }
     },
     {
       "title": "Confidential inferencing on Azure Kubernetes Service (AKS)",
@@ -411,7 +463,18 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-22T18:04:00Z. Editorial ms.date: 2026-12-18T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-22T18:04:00Z. Editorial ms.date: 2026-12-18T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 3,
+        "category": "technical",
+        "summary": "For confidential GPU inferencing on AKS, the trusted execution boundary is the node rather than an individual pod; enforce strict cluster and node access controls. Verify both CPU and GPU attestation evidence before releasing secrets such as model decryption keys.",
+        "quotes": [
+          "On AKS, each node in a confidential GPU node pool is a confidential VM, so the TEE boundary is at the node level, not the pod or container level.",
+          "Cluster role-based access control (RBAC) and admission controls remain critical.",
+          "Before you release secrets such as model decryption keys, verify both CPU and GPU evidence."
+        ],
+        "reviewKey": "4b51897f5ffd28058c480989584d2d87e908d6247799006614f68391f87262f9"
+      }
     },
     {
       "title": "Install the Dapr extension for Azure Kubernetes Service (AKS) and Arc-enabled Kubernetes",
@@ -422,7 +485,18 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-21T23:11:00Z. Editorial ms.date: 2026-12-16T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-21T23:11:00Z. Editorial ms.date: 2026-12-16T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 0,
+        "category": "technical",
+        "summary": "Use the Dapr extension for ongoing management rather than combining it with the Dapr CLI. Disable automatic control-plane upgrades in production and upgrade manually.",
+        "quotes": [
+          "If you install Dapr through the AKS or Arc-enabled Kubernetes extension, our recommendation is to continue using the extension for future management of Dapr instead of the Dapr CLI.",
+          "Auto-upgrade isn't suitable for production environments.",
+          "To upgrade to the latest Dapr version in a production environment, you need to manually upgrade."
+        ],
+        "reviewKey": "6b3b23937c7646bad581afed0934a28efd7796848397b5dfefcf017f91a4529e"
+      }
     },
     {
       "title": "Enable Federal Information Processing Standard (FIPS) for Azure Kubernetes Service (AKS) clusters (preview)",
@@ -433,7 +507,20 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-22T23:05:00Z. Editorial ms.date: 2026-12-18T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-22T23:05:00Z. Editorial ms.date: 2026-12-18T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 1,
+        "category": "technical",
+        "summary": "Cluster-level FIPS is a preview requiring Kubernetes 1.35.0 or later, FIPS-enabled node pools, and removal of blocked components before enablement. Disabling cluster-level FIPS does not disable FIPS on existing node pools.",
+        "quotes": [
+          "Aspect FIPS-enabled node pools Cluster-level FIPS (preview)",
+          "Ensure the cluster runs Kubernetes version 1.35.0 or later.",
+          "Ensure every node pool is FIPS-enabled.",
+          "Disable or remove every component that's listed in Blocked components, including cluster extensions that aren't FIPS-compliant.",
+          "Cluster-level FIPS requires every node pool to be FIPS-enabled, but disabling cluster-level FIPS doesn't disable FIPS on your node pools."
+        ],
+        "reviewKey": "f740350e630aae82e48d103491879a957e6777bb78873a97a9f3564e12512514"
+      }
     },
     {
       "title": "Enable Federal Information Processing Standard (FIPS) for Azure Kubernetes Service (AKS) node pools",
@@ -444,7 +531,17 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-19T07:04:00Z. Editorial ms.date: 2026-12-18T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-19T07:04:00Z. Editorial ms.date: 2026-12-18T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 2,
+        "category": "technical",
+        "summary": "Updating an existing Linux node pool to enable or disable FIPS triggers a reimage. Container images on FIPS-enabled nodes are not assessed for FIPS compliance.",
+        "quotes": [
+          "When updating an existing Linux node pool to enable or disable FIPS, the node pool update moves between the FIPS and non-FIPS image. This node pool update triggers a reimage to complete the update.",
+          "Container images on the FIPS nodes aren't assessed for FIPS compliance."
+        ],
+        "reviewKey": "2d4894d20968ad4e1f17e4edb2033790257fee05ca75b09813b662ac30fbee35"
+      }
     },
     {
       "title": "Set up GPU profiling on Azure Kubernetes Service (AKS) (Preview)",
@@ -455,7 +552,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-03T18:06:00Z. Editorial ms.date: 2026-12-01T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-03T18:06:00Z. Editorial ms.date: 2026-12-01T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 3,
+        "category": "technical",
+        "summary": "GPU profiling is a preview requiring a Linux NVIDIA GPU node pool, driver version 545 or later, and Linux kernel 5.8 or later; per-process metrics require kernel 6.0 or later. Enable profiling before deploying workloads that preallocate GPU memory, or restart them to capture initial allocations.",
+        "quotes": [
+          "Set up GPU profiling on Azure Kubernetes Service (AKS) (Preview)",
+          "An AKS cluster with at least one Linux, NVIDIA GPU-enabled node pool and NVIDIA driver version 545 or later.",
+          "The GPU bridge requires Linux kernel version 5.8 or later; per-process GPU metrics require version 6.0 or later.",
+          "For workloads such as vLLM that preallocate GPU memory during startup, enable profiling before you deploy the workload, or restart the workload to capture the initial memory allocation paths."
+        ],
+        "reviewKey": "41f34d7589800927415c78c91ceb63c7b72574c6fa80d0474c20e05e4bf5a12a"
+      }
     },
     {
       "title": "GPU profiling frequently asked questions for Azure Kubernetes Service (AKS) (Preview)",
@@ -466,7 +575,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-03T18:06:00Z. Editorial ms.date: 2026-12-01T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-03T18:06:00Z. Editorial ms.date: 2026-12-01T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 0,
+        "category": "technical",
+        "summary": "For AKS GPU profiling in preview, the GPU bridge requires NVIDIA driver 545 or later and Linux kernel 5.8 or later; gpu_top_per_pid requires kernel 6.0 or later for workload association. The bridge polls NVML, so short-lived activity can occur between samples.",
+        "quotes": [
+          "The bridge uses NVML and requires NVIDIA driver version 545 or later and access to libnvidia-ml.so.1.",
+          "The bridge requires kernel version 5.8 or later.",
+          "The gpu_top_per_pid gadget requires version 6.0 or later to associate host process IDs with Kubernetes workloads.",
+          "Short-lived activity can occur between samples."
+        ],
+        "reviewKey": "3b1c06da42cfb0da3a1b6301f030583737124dfcbbdb79b27b520a68f6ed055a"
+      }
     },
     {
       "title": "Configure LocalDNS in Azure Kubernetes Service (AKS)",
@@ -477,7 +598,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-08T18:09:00Z. Editorial ms.date: 2026-12-02T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-08T18:09:00Z. Editorial ms.date: 2026-12-02T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 1,
+        "category": "technical",
+        "summary": "Before enabling LocalDNS with custom virtual network DNS servers, test DNS over both UDP and TCP from an AKS node. Changing an existing managed node pool's LocalDNS profile triggers a node reimage when the resulting profile differs, so plan for temporary node unavailability.",
+        "quotes": [
+          "If your virtual network uses custom DNS servers, test both DNS transports from an AKS node before enabling LocalDNS:",
+          "Both commands must return a valid response.",
+          "Updating the LocalDNS profile on an existing node pool triggers a node reimage when the resulting profile differs from the current profile.",
+          "Plan for temporary node unavailability and configure workload replicas and pod disruption budgets accordingly."
+        ],
+        "reviewKey": "9540a5647b78bb399627d71aee3e4ad496cc248e57989a343043685950415123"
+      }
     },
     {
       "title": "Manage SSH for secure access to Azure Kubernetes Service (AKS) nodes",
@@ -488,7 +621,18 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-19T07:04:00Z. Editorial ms.date: 2026-12-16T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-19T07:04:00Z. Editorial ms.date: 2026-12-16T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 2,
+        "category": "technical",
+        "summary": "To disable SSH on an existing node pool, update it with --ssh-access disabled and reimage the pool for the change to take effect. When creating an AKS Automatic cluster, omit SSH key parameters because they are unsupported with --sku automatic.",
+        "quotes": [
+          "Use the az aks nodepool update command with the --ssh-access disabled argument to disable SSH on an existing node pool.",
+          "For the change to take effect, you need to reimage the node pool by using the az aks nodepool upgrade command.",
+          "To create an AKS Automatic cluster, omit any SSH key parameters, since they aren't supported with --sku automatic:"
+        ],
+        "reviewKey": "80468ba157f5964298c1f83d6ac01ad742d18feb20df8218c8850774cc0349ea"
+      }
     },
     {
       "title": "Migrate a .NET Framework app to Azure Kubernetes Service",
@@ -499,7 +643,18 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-24T07:04:00Z. Editorial ms.date: 2026-12-23T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-24T07:04:00Z. Editorial ms.date: 2026-12-23T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 3,
+        "category": "technical",
+        "summary": "For an ASP.NET migration to Windows containers on AKS, keep credentials out of the image and use Key Vault with the Secrets Store CSI Driver to supply them at runtime. After rotating a secret, wait for the synced Kubernetes Secret to update before restarting the deployment because environment variables do not change in a running container.",
+        "quotes": [
+          "The AKS pod security best practices recommend keeping credentials out of code and container images, and storing them in a vault such as Azure Key Vault.",
+          "The Secrets Store CSI Driver syncs the secrets into a Kubernetes Secret, and the pod passes them to the container as environment variables.",
+          "Environment variables don't change in a running container, so restart the deployment only after the Kubernetes Secret updates."
+        ],
+        "reviewKey": "cc47f53a503fe0619b395e99a321d7094552efec2ae163843b90026738edd4d6"
+      }
     },
     {
       "title": "Create a mixed strategy multi-instance GPU node pool in Azure Kubernetes Service (AKS) (preview)",
@@ -510,7 +665,18 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-15T23:04:00Z. Editorial ms.date: 2026-12-15T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-15T23:04:00Z. Editorial ms.date: 2026-12-15T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 0,
+        "category": "technical",
+        "summary": "For a mixed MIG node pool in preview, specify managed GPU, the Mixed strategy, and a compatible profile list together. The profile configuration cannot be changed after pool creation; create a replacement pool to change the layout or stop using MIG.",
+        "quotes": [
+          "Specify --enable-managed-gpu=true, --gpu-mig-strategy Mixed, and the MIG profile list together.",
+          "A mixed strategy configuration must satisfy the GPU's partitioning capacity and placement constraints.",
+          "You can't change the profile configuration after MIG node pool creation. Create a replacement pool to change the layout or stop using MIG."
+        ],
+        "reviewKey": "55afac8de97be842a5c6755d62697e85a880dd6a20178c4de7f5fe3927220cb1"
+      }
     },
     {
       "title": "Configure pod eviction for freeze events in Azure Kubernetes Service (AKS)",
@@ -521,7 +687,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-07T18:04:00Z. Editorial ms.date: 2026-12-02T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-07T18:04:00Z. Editorial ms.date: 2026-12-02T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 1,
+        "category": "technical",
+        "summary": "To evict selected pods before scheduled freeze events, enable OnFreeze in the kube-system remediator-config ConfigMap and apply the remediator.kubernetes.azure.com/onFreeze label to those pods. Eviction respects Pod Disruption Budgets by default, and the drain is best-effort.",
+        "quotes": [
+          "Publish a ConfigMap in the kube-system namespace to tell AKS to cordon nodes when freeze events are scheduled.",
+          "After you enable the cluster-level configuration, mark individual pods for eviction by applying the remediator.kubernetes.azure.com/onFreeze label.",
+          "By default, eviction respects Pod Disruption Budgets (PDBs), so pods can only be evicted if the PDB allows it.",
+          "Drain is best-effort."
+        ],
+        "reviewKey": "367ef130eea16ca9c103b5a55a56a6063f9a0aa730cc0609b631158ec8f56931"
+      }
     },
     {
       "title": "Overview of node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)",
@@ -532,7 +710,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 2,
+        "category": "technical",
+        "summary": "NAP provisions and manages nodes in response to pending pod requirements; it is preconfigured in AKS Automatic and must be enabled explicitly in AKS Standard. NAP-enabled clusters cannot be stopped or have their egress outbound type changed after creation.",
+        "quotes": [
+          "Node auto-provisioning provisions, scales, and manages VMs (nodes) in a cluster in response to pending pod pressure.",
+          "In AKS Automatic, NAP is preconfigured by default. In AKS Standard, you enable and configure NAP explicitly.",
+          "You can't stop a cluster enabled with NAP.",
+          "You can't change the cluster egress outbound type after you create a cluster enabled with NAP."
+        ],
+        "reviewKey": "5cae1257f9e320d6bc5d1197a3d4c35edd7eb2a21187131143b9b46a0a99b167"
+      }
     },
     {
       "title": "Configure AKSNodeClass resources for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)",
@@ -543,7 +733,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 3,
+        "category": "technical",
+        "summary": "Set spec.versions.kubernetesVersion to pin the node Kubernetes version; pinning a node image also requires specifying the Kubernetes version. Changes to an existing AKSNodeClass generally cause drift and node replacement subject to NodePool disruption controls, while tag changes apply without replacing nodes.",
+        "quotes": [
+          "Set spec.versions.kubernetesVersion to pin the node Kubernetes version.",
+          "The Kubernetes version and image version must be specified together: nodeImageVersion requires kubernetesVersion.",
+          "Changing a setting on an existing AKSNodeClass doesn't reconfigure running nodes in place. NAP marks the nodes provisioned from the previous configuration as drifted and replaces them, subject to the disruption controls on the referencing NodePool resources.",
+          "The tags field is the only exception, because tag changes apply to existing Azure resources without replacing the node."
+        ],
+        "reviewKey": "f216bb74dacd5fca1aa5062a7cd1d36451e37a9d876d46293b09780bfe53acf9"
+      }
     },
     {
       "title": "Create a node auto-provisioning (NAP) cluster in a custom virtual network in Azure Kubernetes Service (AKS)",
@@ -554,7 +756,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 0,
+        "category": "technical",
+        "summary": "Create the cluster with Azure CNI Overlay and Cilium, assign a user-managed identity, and grant it VNet access so NAP can provision nodes in a custom subnet. A custom-VNet NAP cluster must use a Standard Load Balancer, and Azure CLI 2.76.0 or later is required.",
+        "quotes": [
+          "--node-provisioning-mode Auto Enables NAP on the cluster.",
+          "--network-plugin-mode overlay Uses Azure CNI Overlay for pod networking.",
+          "The cluster must use a Standard Load Balancer, as described in Limitations.",
+          "Azure CLI version 2.76.0 or later."
+        ],
+        "reviewKey": "4cfa14aaeab23ba1c905d26ba54d035dea5c1203cddae5d55db92163f50d04b6"
+      }
     },
     {
       "title": "Configure node disruption policies for node auto-provisioning (NAP) nodes in Azure Kubernetes Service (AKS)",
@@ -565,7 +779,20 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 1,
+        "category": "technical",
+        "summary": "Control NAP disruption with expiration, consolidation, drift, termination grace periods, and disruption budgets. Budgets can rate-limit drift and consolidation, while expiration remains forceful and PDBs or pod and node annotations can block or delay voluntary disruption.",
+        "quotes": [
+          "Nodes are marked as expired and disrupted after reaching the age you specify",
+          "consolidateAfter field, which is a time-based condition",
+          "Budgets consider nodes that are being deleted for any reason",
+          "Expiration is a forceful disruption method and isn't rate-limited",
+          "This annotation prevents voluntary disruption for Consolidation and Drift"
+        ],
+        "reviewKey": "5c7ed1e48df26e281285c7c3027a05f960fd6bb7944fa0bc30674c478d303839"
+      }
     },
     {
       "title": "Overview of networking configurations for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)",
@@ -576,7 +803,20 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 2,
+        "category": "technical",
+        "summary": "NAP supports Azure CNI Overlay and Azure CNI Node Subnet configurations with the Azure CNI Powered by Cilium data plane, but not Kubenet or Azure CNI Pod Subnet with Dynamic IP Allocation. Set AKSNodeClass spec.vnetSubnetID to use a custom subnet, and verify CIDRs, IP capacity, routes, and managed-identity permissions before provisioning.",
+        "quotes": [
+          "Azure CNI Overlay Supported",
+          "Azure CNI Node Subnet Supported",
+          "Kubenet Not supported",
+          "Set the optional vnetSubnetID field in an AKSNodeClass resource",
+          "CIDR considerations for NAP custom subnet configurations"
+        ],
+        "reviewKey": "5c2bca6e701f17fc5712c2e0d6c9a3ca41c034129d39aefdac08551f55db5f05"
+      }
     },
     {
       "title": "Configure node pools for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)",
@@ -587,7 +827,20 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 3,
+        "category": "technical",
+        "summary": "Use NodePool requirements to constrain VM characteristics such as SKU, architecture, availability zones, capacity type, and GPU options; dynamic pools can set aggregate CPU and memory limits. When multiple pools match a workload, higher weight takes priority; static pools maintain their configured replicas and support only node-count limits.",
+        "quotes": [
+          "You can define these labels in the spec.requirements section of the NodePool API.",
+          "For a dynamic node pool, you can specify aggregate resource limits across all nodes provisioned by that pool.",
+          "When multiple NodePools match, NAP uses the one with the highest weight.",
+          "Static node pools maintain the fixed number of NAP-provisioned nodes specified in the replicas field, regardless of pod demand.",
+          "For static node pools, nodes is the only supported field under limits; you can't set CPU or memory limits."
+        ],
+        "reviewKey": "0c7071e948e3f2f1fa82316a312fa87520405901cefa937c02abadf1c739c998"
+      }
     },
     {
       "title": "Capture pod state for faster startup with the Pod snapshot cluster extension (preview)",
@@ -598,7 +851,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-16T18:13:00Z. Editorial ms.date: 2026-12-03T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-16T18:13:00Z. Editorial ms.date: 2026-12-03T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 0,
+        "category": "technical",
+        "summary": "The preview Pod snapshot extension supports explicit and implicit snapshot selection for Kata-based Pod sandboxing, while the serverless sandbox runtime supports explicit selection only. Restore requires separate Kubernetes authorization, and snapshots are not substitutes for persistent-volume backups.",
+        "quotes": [
+          "This runtime uses Azure Blob storage and supports explicit or implicit snapshot selection.",
+          "This runtime provides managed snapshot storage and supports explicit snapshot selection only.",
+          "Restore requires explicit Kubernetes authorization in addition to permission to create the workload.",
+          "They aren't application-consistent backups of a distributed service or replacements for persistent-volume backups."
+        ],
+        "reviewKey": "71abfe4c1efa47b022608672b58d89c9e02aa9b8239a703377e8ffaf8584812f"
+      }
     },
     {
       "title": "Security bulletins for Azure Kubernetes Service (AKS)",
@@ -609,7 +874,17 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-17T23:09:00Z. Editorial ms.date: 2026-12-17T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-17T23:09:00Z. Editorial ms.date: 2026-12-17T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 1,
+        "category": "technical",
+        "summary": "For CVE-2026-145930, safeguard node pools running untrusted code with Pod Sandboxing or the seccomp profile in the AKS advisory until patched node images are available. When fixed images are available in your region, upgrade every Linux node pool and verify that each node runs a fixed kernel.",
+        "quotes": [
+          "Until then, prioritize safeguarding node pools that run untrusted code, such as CI runners that build external pull requests, customer-supplied code, or mutually untrusted tenants by: Moving those workloads to Pod Sandboxing. Or running them with the seccomp profile from the AKS advisory.",
+          "When the fixed node image is available in your region: Upgrade the node image of every Linux node pool, or let the NodeImage or SecurityPatch node OS auto-upgrade channel upgrade it. Verify that every node runs a fixed kernel."
+        ],
+        "reviewKey": "7f28769497fc54eef21189fc240213a3f84a12d88058c4d4159c61d4c992c723"
+      }
     },
     {
       "title": "Use Confidential GPUs on Azure Kubernetes Service (AKS)",
@@ -620,7 +895,19 @@
       "extractionVersion": 2,
       "summaryIsMetadata": true,
       "source": "Microsoft Learn",
-      "commitContext": "Published page updated_at: 2026-12-22T18:04:00Z. Editorial ms.date: 2026-12-22T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+      "commitContext": "Published page updated_at: 2026-12-22T18:04:00Z. Editorial ms.date: 2026-12-22T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined",
+      "contentReview": {
+        "id": 2,
+        "category": "technical",
+        "summary": "For confidential GPU nodes, use Ubuntu 24.04, skip automatic GPU driver installation, and install the NVIDIA GPU Operator with a signed driver matching the full node kernel version. Set the GPU ready state once when bringing up the node; unsetting it makes the GPU unusable until the underlying VM restarts.",
+        "quotes": [
+          "Use Ubuntu 24.04 (Ubuntu2404) for confidential GPU nodes.",
+          "To create a node pool with Confidential GPUs, you need to skip the automatic GPU driver installation and install the NVIDIA GPU Operator to provide the signed drivers.",
+          "In the NVIDIA GPU Driver catalog, find the precompiled, signed driver images for Ubuntu 24.04 that match the full kernel version, including the -azure-fde suffix.",
+          "Set the GPU ready state once when you bring up the node, and don't unset it. If you unset the ready state, the GPU becomes unusable until you restart the underlying VM."
+        ],
+        "reviewKey": "a8df22ee729dc913d08476ebb3859b6a108b50bb0fad96b5f3da704f4e92452d"
+      }
     }
   ],
   "techcommunity": [],
@@ -731,13 +1018,6 @@
       "source": "Tavily Search"
     },
     {
-      "title": "Azure Kubernetes Service (AKS) | Microsoft Azure Blog | Microsoft Azure",
-      "url": "https://azure.microsoft.com/en-us/blog/product/azure-kubernetes-service-aks?ep_filter_audience=it-decision-makers&ep_filter_category=containers",
-      "posted": "Wed, 02 Dec 2026 17:00:00 GMT",
-      "summary": "Graphic reads, Your cloud. Your terms. Your future\n\n### From sovereign datacenters to the factory floor: Azure on your terms at Microsoft Ignite 2026\n\nCustomers need cloud and AI capabilities that can adapt, including environments where connectivity is limited and critical operations must continue.",
-      "source": "Tavily Search"
-    },
-    {
       "title": "Microsoft and Intel: Digital sovereignty from silicon to cloud",
       "url": "https://azure.microsoft.com/en-us/blog/sovereignty-you-can-verify-how-microsoft-and-intel-build-trust-into-every-layer",
       "posted": "Wed, 16 Dec 2026 21:00:00 GMT",
@@ -760,9 +1040,16 @@
     },
     {
       "title": "The path from AI spend to AI value runs through your infrastructure",
-      "url": "https://azure.microsoft.com/en-us/blog/the-path-from-ai-spend-to-ai-value-runs-through-your-infrastructure",
+      "url": "https://azure.microsoft.com/en-us/blog/the-path-from-ai-spend-to-ai-value-runs-through-your-infrastructure?nc=20261216074500",
       "posted": "Mon, 14 Dec 2026 17:00:00 GMT",
       "summary": "# Continuous optimization in action at Ignite\n## Cost insights where decisions are made\n  - Before deployment, developers can weigh cost alongside other design decisions. New FinOps capabilities in the Azure Resource Manager MCP Server let GitHub Copilot and other coding agents estimate deployment c",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Hosted agents on your own AKS cluster, in public preview | Microsoft Foundry Blog",
+      "url": "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview",
+      "posted": "Mon, 07 Dec 2026 21:32:38 GMT",
+      "summary": "# Billing during public preview\n- Azure Kubernetes Service (AKS): The compute, storage and networking for your cluster are billed to your Azure subscription at standard Azure rates from the day you deploy.\n- Hosted agents in Foundry Agent Service: At the start of the public preview, this charge is n",
       "source": "Tavily Search"
     },
     {
