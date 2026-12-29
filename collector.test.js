@@ -640,6 +640,36 @@ test("GA announcement summaries do not publish pre-release limitations as curren
   assert.doesNotMatch(section, /\[NEEDS DESCRIPTION\]/);
 });
 
+test("Microsoft Foundry feed adds the official AKS public-preview announcement and rejects unrelated or out-of-window posts", async () => {
+  const collector = new ContentCollector(2026, 12);
+  collector._safeFetch = async () => ({
+    text: async () => `<?xml version="1.0"?>
+      <rss><channel>
+        <item><title>Hosted agents on your own AKS cluster, in public preview</title>
+          <link>https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/</link>
+          <pubDate>Mon, 07 Dec 2026 12:00:00 +0000</pubDate>
+          <description>Hosted agents in Foundry Agent Service can now be deployed to your own AKS cluster in public preview.</description>
+        </item>
+        <item><title>Foundry model performance update</title>
+          <link>https://devblogs.microsoft.com/foundry/model-performance/</link>
+          <pubDate>Tue, 08 Dec 2026 12:00:00 +0000</pubDate>
+          <description>Model performance improved for managed infrastructure.</description>
+        </item>
+        <item><title>Another AKS preview</title>
+          <link>https://devblogs.microsoft.com/foundry/another-aks-preview/</link>
+          <pubDate>Tue, 05 Jan 2027 12:00:00 +0000</pubDate>
+          <description>AKS preview update outside the December window.</description>
+        </item>
+      </channel></rss>`,
+  });
+  await collector.collectMicrosoftFoundryBlog();
+  assert.equal(collector.collected.azure_updates.length, 1);
+  assert.equal(collector.collected.azure_updates[0].title, "Hosted agents on your own AKS cluster, in public preview");
+  assert.equal(collector.collected.azure_updates[0].source, "Microsoft Foundry Blog");
+  assert.equal(collector.collected.azure_updates[0].url, "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/");
+  assert.match(collector.collected.azure_updates[0].summary, /public preview/);
+});
+
 test("Tavily search uses the exact month window, source domains, and published dates", async () => {
   const originalKey = process.env.TAVILY_API_KEY;
   process.env.TAVILY_API_KEY = "test-key";
@@ -671,7 +701,7 @@ test("Tavily search uses the exact month window, source domains, and published d
     };
 
     await collector.collectTavilySearch();
-    assert.equal(requests.length, 3);
+    assert.equal(requests.length, 4);
     assert.ok(requests.every(({ url }) => url === "https://api.tavily.com/search"));
     const payload = JSON.parse(requests[0].options.body);
     assert.equal(payload.api_key, "test-key");
@@ -705,7 +735,7 @@ test("web search falls back to Bing HTML when Tavily is not configured", async (
     };
 
     await collector.collectTavilySearch();
-    assert.equal(requests.length, 3);
+    assert.equal(requests.length, 4);
     assert.ok(requests.every(url => url.startsWith("https://www.bing.com/search?")));
     assert.equal(collector.collected.techcommunity_search.length, 1);
     assert.equal(collector.collected.techcommunity_search[0].source, "Bing Search");
@@ -732,9 +762,9 @@ test("web search falls back to Bing HTML when Tavily is unavailable", async () =
     };
 
     await collector.collectTavilySearch();
-    assert.equal(requests.length, 6);
-    assert.equal(requests.filter(url => url === "https://api.tavily.com/search").length, 3);
-    assert.equal(requests.filter(url => url.startsWith("https://www.bing.com/search?")).length, 3);
+    assert.equal(requests.length, 8);
+    assert.equal(requests.filter(url => url === "https://api.tavily.com/search").length, 4);
+    assert.equal(requests.filter(url => url.startsWith("https://www.bing.com/search?")).length, 4);
     assert.equal(collector.collected.techcommunity_search.length, 1);
     assert.equal(collector.collected.techcommunity_search[0].source, "Bing Search");
   } finally {

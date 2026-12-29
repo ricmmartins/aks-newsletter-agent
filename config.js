@@ -79,6 +79,13 @@ const SOURCES = {
     mandatory: true,
     type: "youtube",
   },
+  microsoft_foundry_blog: {
+    name: "Microsoft Foundry Blog",
+    url: "https://devblogs.microsoft.com/foundry/",
+    feedUrl: "https://devblogs.microsoft.com/foundry/feed/",
+    mandatory: true,
+    type: "official_blog",
+  },
 };
 
 const SECTION_HEADERS = {

@@ -505,6 +505,57 @@ class ContentCollector {
     return items;
   }
 
+  async collectMicrosoftFoundryBlog() {
+    console.log("📡 Collecting Microsoft Foundry blog...");
+    const feedUrl = SOURCES.microsoft_foundry_blog.feedUrl;
+    const resp = await this._safeFetch(feedUrl);
+    if (!resp) {
+      this.collected.metadata.microsoftFoundryBlogStatus = "unavailable";
+      console.warn("  ⚠ Microsoft Foundry blog feed is unavailable.");
+      return;
+    }
+    const xml = await resp.text();
+    const $ = cheerio.load(xml, { xmlMode: true });
+    let found = 0;
+    let items = 0;
+    $("item").each((_, element) => {
+      items++;
+      const title = $(element).find("title").text().trim();
+      const url = $(element).find("link").text().trim();
+      const pubDate = $(element).find("pubDate").text().trim();
+      const rawDescription = $(element).find("description").text();
+      if (!title || !url || !pubDate) return;
+      if (!this._isWithinWindow(pubDate)) return;
+      const identity = `${title} ${url} ${cheerio.load(rawDescription).text()}`;
+      if (!this._matchesAKSStrict(identity)) return;
+      let parsedUrl;
+      try { parsedUrl = new URL(url); }
+      catch { return; }
+      if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== "devblogs.microsoft.com") return;
+      if (this.collected.azure_updates.some(update => update.url === url)) return;
+      const description = cheerio.load(rawDescription).text()
+        .replace(/\s+/g, " ")
+        .replace(/\bThe post.*Microsoft Foundry Blog\.\s*$/i, "")
+        .trim();
+      const lifecycle = /\b(?:public preview|in preview|generally available|GA)\b/i.test(title);
+      if (!lifecycle) return;
+      const titleWithLifecycle = /\b(?:generally available|GA)\b/i.test(title)
+        ? title
+        : title.toLowerCase().includes("public preview") ? title : `${title} (preview)`;
+      this.collected.azure_updates.push({
+        title: titleWithLifecycle,
+        url,
+        date: new Date(pubDate).toISOString(),
+        summary: description,
+        source: "Microsoft Foundry Blog",
+        sourceUrl: feedUrl,
+      });
+      found++;
+    });
+    this.collected.metadata.microsoftFoundryBlogStatus = items ? "available" : "partial";
+    console.log(`  ✓ Found ${found} Microsoft Foundry posts`);
+  }
+
   async collectTechCommunity() {
     console.log("📡 Collecting TechCommunity blogs...");
 
@@ -951,10 +1002,11 @@ class ContentCollector {
       { term: '"AKS"', domain: "techcommunity.microsoft.com" },
       { term: '"azure kubernetes service"', domain: "techcommunity.microsoft.com" },
       { term: '"AKS"', domain: "azure.microsoft.com" },
+      { term: '"AKS" "public preview"', domain: "devblogs.microsoft.com" },
     ];
 
     const seen = new Set(
-      [...this.collected.techcommunity_search, ...this.collected.aks_blog].map(i => i.url)
+      [...this.collected.techcommunity_search, ...this.collected.aks_blog, ...this.collected.azure_updates].map(i => i.url)
     );
     let added = 0;
     const startDate = new Date(Date.UTC(this.year, this.month - 1, 0)).toISOString().slice(0, 10);
@@ -1033,7 +1085,10 @@ class ContentCollector {
           catch { continue; }
           if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== domain) continue;
           if (url.includes("/category/") || url.includes("/tag/") || url.includes("/search")) continue;
-          if (!url.includes("/blog/") && !url.includes("/ba-p/") && !url.includes("azure.microsoft.com/blog")) continue;
+          const officialBlogUrl =
+            parsedUrl.hostname === "devblogs.microsoft.com" && parsedUrl.pathname.startsWith("/foundry/");
+          if (!url.includes("/blog/") && !url.includes("/ba-p/") &&
+              !url.includes("azure.microsoft.com/blog") && !officialBlogUrl) continue;
 
           const title = (p.title || "").replace(/ \| Microsoft (Community Hub|Azure Blog)$/i, "").trim();
           if (!title || !this._matchesAKS(title + " " + (p.snippet || ""))) continue;
@@ -1067,6 +1122,7 @@ class ContentCollector {
     await this.collectGitHubReleases();
     await this.collectAKSDocumentation();
     await this.collectAzureUpdates();
+    await this.collectMicrosoftFoundryBlog();
     await this.collectTavilySearch();
     await this.collectTechCommunity();
     await this.collectTechCommunitySearch();
