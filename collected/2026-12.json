@@ -1,0 +1,949 @@
+{
+  "metadata": {
+    "year": 2026,
+    "month": 12,
+    "monthName": "December",
+    "collectedAt": "2026-12-29T00:24:23.636Z",
+    "windowStart": "2026-12-01T00:00:00.000Z",
+    "windowEnd": "2026-12-31T23:59:59.000Z",
+    "documentationUpdatesStatus": "available",
+    "documentationHistory": {
+      "status": "available",
+      "candidates": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/migrate-legacy-dotnet-to-aks",
+          "detectedAt": "2026-12-24T08:33:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-20-to-2026-12-27/",
+          "summary": "The article has undergone significant updates to improve the guidance on migrating .NET Framework applications to Azure Kubernetes Service (AKS). Key changes include detailed prerequisites, migration pathways, and enhanced instructions for building and deploying container images. The content now emphasizes the use of Windows Server 2025 and the integration of Azure Key Vault for managing secrets.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/windows-aks-customer-stories",
+          "detectedAt": "2026-12-23T00:15:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-20-to-2026-12-27/",
+          "summary": "The documentation removed content. Review the captured changes; removal alone does not establish current support or behavior.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/confidential-inferencing-overview",
+          "detectedAt": "2026-12-22T20:30:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-20-to-2026-12-27/",
+          "summary": "This article introduces confidential inferencing on Azure Kubernetes Service (AKS), detailing how it protects model weights, prompts, and responses using a trusted execution environment (TEE). It outlines the supported configurations, protections offered, and shared responsibilities between Azure and users regarding security and compliance.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/use-confidential-gpus",
+          "detectedAt": "2026-12-22T18:10:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-20-to-2026-12-27/",
+          "summary": "The article on using Confidential GPUs in AKS has been updated to clarify support for Ubuntu 24.04 and the installation process for the NVIDIA GPU Operator. New steps have been added for verifying the GPU driver and setting the GPU ready state for confidential workloads. Additionally, important notes regarding role assignments and GPU scheduling have been included.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/dapr",
+          "detectedAt": "2026-12-22T00:15:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-20-to-2026-12-27/",
+          "summary": "Changed the support policy for Dapr from a rolling window of current and previous versions to only supporting the latest version. Users are reminded of their responsibility to stay updated with the supported version.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/enable-fips-cluster",
+          "detectedAt": "2026-12-19T08:30:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "This article has been added to describe how to enable FIPS mode at the cluster level for Azure Kubernetes Service (AKS). It includes details on prerequisites, limitations, and how to create and manage FIPS-enabled clusters and node pools.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/manage-ssh-node-access",
+          "detectedAt": "2026-12-19T08:30:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The article has been updated to reflect changes in SSH access configuration for AKS clusters. It now requires Azure CLI version 2.92.0 or later and clarifies that SSH can be disabled on standalone AKS clusters.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/enable-fips-nodes",
+          "detectedAt": "2026-12-19T08:30:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The article now includes a note that Windows Server 2022 node pools run with FIPS enabled by default, even if the `enableFips` property shows `False`. It also provides instructions for enabling FIPS on node pools.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/security-bulletins/overview",
+          "detectedAt": "2026-12-18T00:15:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "This update introduces a new security bulletin detailing vulnerabilities in the Linux kernel and Kubernetes control plane components, including CVE-2026-145930 and CVE-2026-124275. It provides mitigation strategies, affected versions, and references for further information.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/istio-support-policy",
+          "detectedAt": "2026-12-17T08:32:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The support policy for Istio-based service mesh add-on has been updated with new end-of-life dates for various versions. Notably, the expected end-of-life dates have been clarified, and a note has been added regarding the support window and upgrade recommendations.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/pod-snapshot-cluster-extension",
+          "detectedAt": "2026-12-16T20:30:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The Pod snapshot extension documentation has been updated to require version `0.1.2-4` or later instead of `0.1.1`. The changes include installation instructions and state verification requirements.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/monitor-aks-reference",
+          "detectedAt": "2026-12-16T20:30:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The monitoring data reference for Azure Kubernetes Service has been updated with new metrics for disk latency, including Data Disk and OS Disk Read and Write Latency. The previous preview designation for Temp Disk Latency has been removed, and additional dimensions for metrics have been added.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/aks-service-permissions",
+          "detectedAt": "2026-12-16T08:35:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "Significant updates have been made to the AKS service permissions reference, including the addition of linked workspace permissions and detailed instructions for granting access to shared keys for Log Analytics workspaces. New examples and clarifications on role assignments and permissions have been included to enhance understanding and usability.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/mixed-gpu-multi-instance",
+          "detectedAt": "2026-12-16T00:16:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The documentation removed this statement: \"This feature doesn’t currently support autoscaling of MIG nodes with mixed strategy by using AKS cluster autoscaler.\" Removal alone does not establish current support or behavior.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/use-node-public-ips",
+          "detectedAt": "2026-12-15T18:12:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The article has been updated to include new instructions for adding or replacing public IP prefixes on existing node pools in Azure Kubernetes Service. It emphasizes the importance of planning for workload disruption during updates and provides detailed requirements and examples for using the `az aks nodepool update` command. Additionally, it clarifies that node public IP configuration is immutable and outlines the necessary steps for managing public IP prefixes.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/api-server-vnet-integration",
+          "detectedAt": "2026-12-15T00:17:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The API Server VNet Integration is now generally available in specific Azure regions, including Azure public cloud, Azure Government, and Azure China. This update clarifies the regions where the feature is supported, removing the previous limitation regarding Qatar Central.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/agent-sandbox-cluster-extension",
+          "detectedAt": "2026-12-14T20:33:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The article has been updated to reflect the requirement for Agent Sandbox extension version `1.0.8` or later, replacing the previous version `1.0.7`. This includes instructions for installation and state verification.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-custom-vnet",
+          "detectedAt": "2026-12-14T12:12:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "Terminology updates have been made to ensure consistency, changing ‘VNet’ to ‘virtual network’. This maintains clarity in the documentation.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/scale-down-mode",
+          "detectedAt": "2026-12-14T12:12:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The article now includes a note about the behavior of deallocated nodes in relation to the cluster autoscaler, providing important context for users managing scale-down operations.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-aksnodeclass",
+          "detectedAt": "2026-12-14T12:12:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "The article includes updates to the descriptions of LocalDNS and customer-managed keys for disk encryption sets. The wording has been refined for clarity, and the information about the Disk Encryption Set resource’s access to Azure Key Vault has been retained.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning",
+          "detectedAt": "2026-12-14T12:12:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-13-to-2026-12-20/",
+          "summary": "A new link has been added to the article, directing users to information on centrally managing Karpenter configuration using Azure Kubernetes Fleet Manager, enhancing the resource’s connectivity.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/cluster-autoscaler",
+          "detectedAt": "2026-12-11T20:33:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-06-to-2026-12-13/",
+          "summary": "The documentation for using the Cluster Autoscaler in Azure Kubernetes Service has been updated with new notes and important information regarding the handling of deallocated nodes in node pools. Key changes include clarifications on how deallocated nodes affect the cluster autoscaler’s operations and thresholds, as well as new tips for troubleshooting when the cluster autoscaler does not scale up or down as expected.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/ai-ml-overview",
+          "detectedAt": "2026-12-11T08:38:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-06-to-2026-12-13/",
+          "summary": "A new link has been added to guide users on running Microsoft Foundry hosted agents on their own AKS cluster, enhancing the resource availability for users.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/pod-snapshot-cluster-extension",
+          "detectedAt": "2026-12-10T00:17:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-06-to-2026-12-13/",
+          "summary": "Similar updates were made to this article, enhancing the clarity of the steps for resource group creation and cloud profile management. The instructions also highlight the importance of signing in to Azure and using a variable for the location.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/agent-sandbox-cluster-extension",
+          "detectedAt": "2026-12-10T00:17:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-06-to-2026-12-13/",
+          "summary": "The article has been updated to clarify the steps for creating a resource group and managing cloud profiles. The instructions now emphasize signing in to Azure and using a variable for the location when creating the resource group.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/security-bulletins/overview",
+          "detectedAt": "2026-12-09T08:08:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-06-to-2026-12-13/",
+          "summary": "Updated security bulletins for Ubuntu node images, including new fixed versions and details on kernel packages. Added guidance on verifying running kernels and upgrading node images. Included exceptions for specific kernel families.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/automatic/aks-automatic-managed-system-node-pools-about",
+          "detectedAt": "2026-12-09T00:16:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-06-to-2026-12-13/",
+          "summary": "This document offers an overview of AKS Automatic Clusters with Managed System Node Pools, highlighting the integration with the Application Routing Gateway API Implementation for Istio control plane. It provides insights into the management and operational aspects of these clusters.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/istio-gateway-api",
+          "detectedAt": "2026-12-09T00:16:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-12-06-to-2026-12-13/",
+          "summary": "This document outlines the integration of the Kubernetes Gateway API with the Istio Service Mesh in Azure Kubernetes Service (AKS). It includes updates to the security context specifications, enhancing the security configurations available for users deploying Istio on AKS.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/use-node-auto-provisioning",
+          "detectedAt": "2026-12-04T08:33:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The command for retrieving events related to Karpenter has been updated to include the ‘-A’ flag, allowing for events from all namespaces to be fetched. This change enhances the command’s functionality for users managing node auto-provisioning in AKS.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/aks-extension-vs-code",
+          "detectedAt": "2026-12-04T08:33:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The documentation removed this statement: \"AKS Periscope: Extract detailed diagnostic information and export it to an Azure storage account for further analysis.\" Removal alone does not establish current support or behavior.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/long-term-support",
+          "detectedAt": "2026-12-04T00:19:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The existing KMS experience is now designated as legacy, with a reference to the new KMS data encryption experience and migration guidance. The new experience is in preview.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/kms-data-encryption-concepts",
+          "detectedAt": "2026-12-04T00:19:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "This article now emphasizes that the platform automatically handles key rotation and that no additional configuration is required. It also clarifies the requirements for using the new KMS encryption experience and updates the language for better clarity regarding private endpoint access and key management.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/use-kms-v2",
+          "detectedAt": "2026-12-04T00:19:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The article now emphasizes the use of the new KMS data encryption experience and clarifies the steps for disabling KMS and updating secrets. Minor wording changes enhance clarity.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/migrate-key-management-service-platform-managed-key-customer-managed-key",
+          "detectedAt": "2026-12-04T00:19:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The article has been updated to reflect the migration from legacy KMS to KMS data encryption, including changes in key management options and requirements. It now emphasizes the benefits of KMS data encryption and clarifies the steps for enabling customer-managed keys.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/kms-data-encryption",
+          "detectedAt": "2026-12-04T00:19:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "Significant updates include the removal of preview warnings, updates to CLI version requirements, and new sections on supported versions and deployment methods. The article now includes detailed notes on key ID requirements for customer-managed keys.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/use-kms-etcd-encryption",
+          "detectedAt": "2026-12-04T00:19:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The article has been updated to clarify the use of the new KMS data encryption experience for clusters running Kubernetes version 1.33 or later. It includes detailed information about key management, limitations, and the necessary configurations for enabling KMS. The document also emphasizes the importance of updating secrets after key rotation and provides clearer instructions for managing key vaults.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/gpu-profiling",
+          "detectedAt": "2026-12-03T20:36:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The document now specifies that an AKS cluster requires a Linux, NVIDIA GPU-enabled node pool with NVIDIA driver version 545 or later. It introduces the GPU bridge as a sidecar in the Inspektor Gadget pod and provides commands for enabling it and checking logs. Additionally, it clarifies that profiling data is stored on a PVC for persistence across pod restarts and includes a warning about deleting the `gadget` namespace.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/analyze-gpu-profiling-flame-graphs",
+          "detectedAt": "2026-12-03T20:36:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The document has been enhanced to explain how to interpret GPU profiling flame graphs, focusing on CUDA memory allocations. It introduces important notes on allocation profiles, clarifies how to analyze memory usage, and provides detailed guidance on comparing allocation profiles with GPU memory metrics. This includes new sections on interpreting common inference allocation paths and comparing profiles with metrics.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-repair",
+          "detectedAt": "2026-12-03T00:19:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The article now includes a section on configuring node auto-repair, which is in preview. It emphasizes that node auto-repair is enabled by default and provides important warnings about potential workload interruptions. Additionally, it details the prerequisites and steps to create a configuration for node repair actions, including examples of JSON configurations for different repair scenarios.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/pci-intro",
+          "detectedAt": "2026-12-02T00:17:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The introduction to AKS Regulated Cluster for PCI DSS 4.0.1 has been updated to reflect a change in the link to the AKS baseline reference implementation, now pointing to the Azure GitHub repository. This ensures users have access to the correct resources for implementation.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/app-routing-gateway-api",
+          "detectedAt": "2026-12-01T20:38:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "A note has been added indicating that portal support for the Gateway API is currently only available in the Azure public cloud, not in Azure China or Azure Government.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/aks-desktop-overview",
+          "detectedAt": "2026-12-01T08:43:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The AKS Desktop overview has been updated to specify that Windows arm64 requires AKS desktop version 0.11.0 or later, enhancing clarity on system requirements.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/hyperscale-configuration-aks",
+          "detectedAt": "2026-12-01T08:43:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The hyperscale configuration article has been updated with additional regions for AKS, enhancing the information available for users configuring their services.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/manage-ssh-node-access",
+          "detectedAt": "2026-12-01T00:18:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "New important notes have been added regarding SSH key configuration for clusters created with `–sku automatic`, clarifying that SSH key parameters are not supported in this scenario. This change helps prevent user errors during cluster creation.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/scale-node-pools",
+          "detectedAt": "2026-12-01T00:18:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The article now includes detailed instructions for scaling both VMSS-backed and Virtual Machines-backed node pools with the cluster autoscaler. It specifies the command for enabling autoscaling on Virtual Machines node pools and clarifies the requirements for using the `–update-cluster-autoscaler` flag.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/virtual-machines-node-pools",
+          "detectedAt": "2026-12-01T00:18:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The requirement for Azure CLI version has been updated to 2.90.0 or later, which is necessary for managing the cluster autoscaler on Virtual Machines node pools. This change ensures users have the correct version for the new command group.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/cluster-autoscaler",
+          "detectedAt": "2026-12-01T00:18:00Z",
+          "digestUrl": "https://pixelrobots.co.uk/2026/12/azure-container-services-docs-weekly-update-2026-11-29-to-2026-12-06/",
+          "summary": "The article now specifies that Azure CLI version 2.0.76 or later is required for Virtual Machine Scale Set backed node pools, and version 2.90.0 or later for Virtual Machines backed node pools. It also clarifies that the cluster autoscaler supports both types of node pools and includes new commands for managing autoscaling on Virtual Machines node pools.",
+          "evidenceRole": "Third-party AI summary; discovery only, not factual evidence or a product announcement date."
+        }
+      ],
+      "comparisons": [],
+      "unavailable": [],
+      "failures": [],
+      "interpretation": "Supplemental discovery only; historical comparisons are not requested for editorial-date/current-content selection."
+    },
+    "documentationCoverage": {
+      "status": "available",
+      "indexedPages": 654,
+      "fetchedPages": 654,
+      "failures": [],
+      "uniquePages": 649,
+      "baselineAvailable": true,
+      "unusableEditorialDates": [],
+      "supplementalPages": 0
+    },
+    "documentationListingMode": "editorial-date-content"
+  },
+  "aks_blog": [
+    {
+      "title": "Agents on AKS, part I: Isolated execution with Kata v2",
+      "url": "https://blog.aks.azure.com/2026/11/30/kata-v2",
+      "date": "2026-12-02T00:00:00.000Z",
+      "summary": "AI agents are moving beyond answering questions to carrying out tasks: investigating service failures, reconciling records, analyzing data, and modifying code. As developers connect models to tools and code execution, the infrastructure must support more than inference. It must provide an execution environment with the isolation, lifecycle management, and access controls your organization requires.",
+      "source": "AKS Engineering Blog"
+    }
+  ],
+  "azure_updates": [],
+  "aks_releases": [],
+  "aks_docs_commits": [
+    {
+      "title": "Run isolated AI agent workloads with the Agent Sandbox cluster extension (preview)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/agent-sandbox-cluster-extension",
+      "date": "2026-12-14T18:05:00Z",
+      "editorialDate": "2026-12-03T00:00:00Z",
+      "contentHash": "65a43451d480c4d465dcaee66a17d6d52cf92449661f6302cc5ccd3c651e69e4",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-14T18:05:00Z. Editorial ms.date: 2026-12-03T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Analyze GPU profiling flame graphs on Azure Kubernetes Service (AKS) (Preview)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/analyze-gpu-profiling-flame-graphs",
+      "date": "2026-12-03T18:06:00Z",
+      "editorialDate": "2026-12-01T00:00:00Z",
+      "contentHash": "86b732f1259f97cd88c9b49a2df1972796575f880140a4afa31dee19bbf7d6b5",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-03T18:06:00Z. Editorial ms.date: 2026-12-01T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Use the cluster autoscaler in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/cluster-autoscaler",
+      "date": "2026-12-11T18:12:00Z",
+      "editorialDate": "2026-12-11T00:00:00Z",
+      "contentHash": "a55d8332eca94ebe5f1ceb6a8b091d01d0fbdc0b3b5bcc6acec90b870df6e0d0",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-11T18:12:00Z. Editorial ms.date: 2026-12-11T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Confidential inferencing on Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/confidential-inferencing-overview",
+      "date": "2026-12-22T18:04:00Z",
+      "editorialDate": "2026-12-18T00:00:00Z",
+      "contentHash": "85b2c96fbc466852aa330e44ebb222f5422eb6ca93755378da6ef5098d56b5fa",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-22T18:04:00Z. Editorial ms.date: 2026-12-18T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Install the Dapr extension for Azure Kubernetes Service (AKS) and Arc-enabled Kubernetes",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/dapr",
+      "date": "2026-12-21T23:11:00Z",
+      "editorialDate": "2026-12-16T00:00:00Z",
+      "contentHash": "007a66241cc0f35ff7f6cf4a251ab8f9de011c1ecc61b8b4edeaa781e86460ed",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-21T23:11:00Z. Editorial ms.date: 2026-12-16T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Enable Federal Information Processing Standard (FIPS) for Azure Kubernetes Service (AKS) clusters (preview)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/enable-fips-cluster",
+      "date": "2026-12-22T23:05:00Z",
+      "editorialDate": "2026-12-18T00:00:00Z",
+      "contentHash": "0f83881b90dd0689e054c06aef564ff08857ead530637ebcffe6dedf8ea0834d",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-22T23:05:00Z. Editorial ms.date: 2026-12-18T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Enable Federal Information Processing Standard (FIPS) for Azure Kubernetes Service (AKS) node pools",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/enable-fips-nodes",
+      "date": "2026-12-19T07:04:00Z",
+      "editorialDate": "2026-12-18T00:00:00Z",
+      "contentHash": "39bb18d826176e9368329705f63f753f4b009a67db7273d6cdd46f21acc89944",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-19T07:04:00Z. Editorial ms.date: 2026-12-18T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Set up GPU profiling on Azure Kubernetes Service (AKS) (Preview)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/gpu-profiling",
+      "date": "2026-12-03T18:06:00Z",
+      "editorialDate": "2026-12-01T00:00:00Z",
+      "contentHash": "bfefee00b1ea78d9e84ea398b1d033a087c8b67b8ab488ecc7e4d1a24ab7850b",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-03T18:06:00Z. Editorial ms.date: 2026-12-01T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "GPU profiling frequently asked questions for Azure Kubernetes Service (AKS) (Preview)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/gpu-profiling-faq",
+      "date": "2026-12-03T18:06:00Z",
+      "editorialDate": "2026-12-01T00:00:00Z",
+      "contentHash": "738a77e1220c96ba080b8ecb917b1bcc3ab2cfb5485f67faa99ae6c00f1ecdeb",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-03T18:06:00Z. Editorial ms.date: 2026-12-01T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Configure LocalDNS in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/localdns-custom",
+      "date": "2026-12-08T18:09:00Z",
+      "editorialDate": "2026-12-02T00:00:00Z",
+      "contentHash": "b4a13d0a9dcd4596f3088d32f5e93bd85e8f16cf25240137b0c1eadbafebaf96",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-08T18:09:00Z. Editorial ms.date: 2026-12-02T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Manage SSH for secure access to Azure Kubernetes Service (AKS) nodes",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/manage-ssh-node-access",
+      "date": "2026-12-19T07:04:00Z",
+      "editorialDate": "2026-12-16T00:00:00Z",
+      "contentHash": "e03729e7bac05e32656e22a02cf50e4277937ddf858c16ff31c61f5728dfa545",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-19T07:04:00Z. Editorial ms.date: 2026-12-16T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Migrate a .NET Framework app to Azure Kubernetes Service",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/migrate-legacy-dotnet-to-aks",
+      "date": "2026-12-24T07:04:00Z",
+      "editorialDate": "2026-12-23T00:00:00Z",
+      "contentHash": "7dff4f290ea61d11804ece59224d09c14842c5599a80ed8cb44b47f81147de09",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-24T07:04:00Z. Editorial ms.date: 2026-12-23T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Create a mixed strategy multi-instance GPU node pool in Azure Kubernetes Service (AKS) (preview)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/mixed-gpu-multi-instance",
+      "date": "2026-12-15T23:04:00Z",
+      "editorialDate": "2026-12-15T00:00:00Z",
+      "contentHash": "6680059cb871ade7b52480cc7e91b90268026e28c5e2aea97cd93092408dbd66",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-15T23:04:00Z. Editorial ms.date: 2026-12-15T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Configure pod eviction for freeze events in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-drain-evict-on-freeze",
+      "date": "2026-12-07T18:04:00Z",
+      "editorialDate": "2026-12-02T00:00:00Z",
+      "contentHash": "1847c1ce8b2aa3378cd81d731810f841067a9b6b87acc3dfc01b29dbdafda172",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-07T18:04:00Z. Editorial ms.date: 2026-12-02T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Overview of node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning",
+      "date": "2026-12-14T12:04:00Z",
+      "editorialDate": "2026-12-14T00:00:00Z",
+      "contentHash": "ab17310b19656ac761a070b684f0e75882a210f54347b01f56aca1c1529dec62",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Configure AKSNodeClass resources for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-aksnodeclass",
+      "date": "2026-12-14T12:04:00Z",
+      "editorialDate": "2026-12-14T00:00:00Z",
+      "contentHash": "2ad22ca01f487d8997d02993dac03e029857a52a32eb0dd6c4134d534ea456ec",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Create a node auto-provisioning (NAP) cluster in a custom virtual network in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-custom-vnet",
+      "date": "2026-12-14T12:04:00Z",
+      "editorialDate": "2026-12-14T00:00:00Z",
+      "contentHash": "666ff9307ade1a49a5479220be8c38869746773ece30d2cfbf4d121b7a4376af",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Configure node disruption policies for node auto-provisioning (NAP) nodes in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-disruption",
+      "date": "2026-12-14T12:04:00Z",
+      "editorialDate": "2026-12-14T00:00:00Z",
+      "contentHash": "cd63265da81a86223a1d290cc75732350d90b26ee6b229def2097fa2c0bb7dbc",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Overview of networking configurations for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-networking",
+      "date": "2026-12-14T12:04:00Z",
+      "editorialDate": "2026-12-14T00:00:00Z",
+      "contentHash": "b2630aa299e3097fb0ec446de695dc71f0754d6a505a04f347b894b6d896e8cb",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Configure node pools for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-node-pools",
+      "date": "2026-12-14T12:04:00Z",
+      "editorialDate": "2026-12-14T00:00:00Z",
+      "contentHash": "bccfd3bed7f0c8ef04404c791098ff4d73d96829bbfaa75c670e66954811bf1b",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-14T12:04:00Z. Editorial ms.date: 2026-12-14T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Capture pod state for faster startup with the Pod snapshot cluster extension (preview)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/pod-snapshot-cluster-extension",
+      "date": "2026-12-16T18:13:00Z",
+      "editorialDate": "2026-12-03T00:00:00Z",
+      "contentHash": "fb3cdad2681ec5b2bc3c6538112c1149061012ae873ddd6151b2b8aa37a2a1bb",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-16T18:13:00Z. Editorial ms.date: 2026-12-03T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Security bulletins for Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/security-bulletins/overview",
+      "date": "2026-12-17T23:09:00Z",
+      "editorialDate": "2026-12-17T00:00:00Z",
+      "contentHash": "9098ca9849723de7dbcf1419ced74c4f1bd31a2bf63bbff51a5e8e64f7f5d4ec",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-17T23:09:00Z. Editorial ms.date: 2026-12-17T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    },
+    {
+      "title": "Use Confidential GPUs on Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/use-confidential-gpus",
+      "date": "2026-12-22T18:04:00Z",
+      "editorialDate": "2026-12-22T00:00:00Z",
+      "contentHash": "3dc34af13578febaf58a343f3893dac1dbf009a294f8687dcddb770fcc63d507",
+      "extractionVersion": 2,
+      "summaryIsMetadata": true,
+      "source": "Microsoft Learn",
+      "commitContext": "Published page updated_at: 2026-12-22T18:04:00Z. Editorial ms.date: 2026-12-22T00:00:00Z. These dates describe documentation, not a feature announcement or effective date. Current page excerpt (not a historical diff): undefined"
+    }
+  ],
+  "techcommunity": [],
+  "techcommunity_search": [
+    {
+      "title": "Project Pavilion Presence at KubeCon NA 2026",
+      "url": "https://techcommunity.microsoft.com/blog/linuxandopensourceblog/project-pavilion-presence-at-kubecon-na-2026/4582343",
+      "posted": "Tue, 15 Dec 2026 02:00:00 GMT",
+      "summary": "# Project Pavilion Presence at KubeCon NA 2026\n## Microsoft-Supported Pavilion Projects\n### Inspektor Gadget\nAt the booth the team talked with around 15 to 20 attendees about tricky Kubernetes troubleshooting, contributing upstream and building custom gadgets for specific use cases. Those conversati",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Partner Blog | Modernization accelerated: What Microsoft Ignite 2026 means for your Azure practice",
+      "url": "https://techcommunity.microsoft.com/blog/partnernews/partner-blog--modernization-accelerated-what-microsoft-ignite-2026-means-for-you/4580767",
+      "posted": "Thu, 10 Dec 2026 00:00:00 GMT",
+      "summary": "# By Alex Iovine, Senior Director, Enterprise Partner Business Strategy\n## Azure Catalyst: Connect modernization from estate to code\nAzure Catalyst supports modernization scenarios spanning VMware, Hyper-V, physical servers, SQL databases, Oracle and MongoDB assessments, and container environments s",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "On-Prem to AKS: A GitOps Playbook for App Modernization",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/from-on-premises-to-aks-a-gitops-playbook-for-modernizing-apps-on-azure/4582360",
+      "posted": "Tue, 15 Dec 2026 15:00:00 GMT",
+      "summary": "# From On-Premises to AKS: A GitOps Playbook for Modernizing Apps on Azure\n##### 1. The target architecture at a glance\n\nThe platform team owns a shared AKS cluster. Each application gets its own tenant: one or more namespaces with their own identity, secrets, quotas and network rules. Application t",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Inside Azure Linux 4: how we approach security from source to runtime",
+      "url": "https://techcommunity.microsoft.com/blog/linuxandopensourceblog/inside-azure-linux-4-how-we-approach-security-from-source-to-runtime/4562521",
+      "posted": "Wed, 16 Dec 2026 13:00:00 GMT",
+      "summary": "# Inside Azure Linux 4: how we approach security from source to runtime\n## One operating system, five ways to run it\nAzure Linux 4 is based on Fedora and the Linux 6.18 kernel, and the same Microsoft-built packages support:\n- Azure Linux for Virtual Machines and Virtual Machine Scale Sets, as a gene",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Check This Out! (CTO!) Guide (December 2026)",
+      "url": "https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/check-this-out-cto-guide-december-2026/4580099",
+      "posted": "Mon, 07 Dec 2026 00:00:00 GMT",
+      "summary": "# Check This Out! (CTO!) Guide (December 2026)\n## Simplify Kubernetes operations with Upgrade Insights and GitOps with Azure Kubernetes Fleet Manager\nTeam Blog: Azure Arc\n\nAuthor: Poornima99\n\nPublished: 11/17/2026\n\nSummary: Microsoft introduced two public preview capabilities for managing Kubernetes",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Isolating AI agent code execution with Azure Container Apps sandboxes and Azure Kubernetes Service",
+      "url": "https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/isolating-ai-agent-code-execution-with-azure-container-apps-sandboxes-and-azure-/4580819",
+      "posted": "Wed, 09 Dec 2026 00:00:00 GMT",
+      "summary": "# Solution overview\n## Architecture\nFigure 1: Brain on AKS, hands in ACA sandboxes, model on Microsoft Foundry.\n\n## Key components\n\nBrain. A short-lived Job running the GitHub Copilot SDK. The brain uses the SDK's bring-your-own-key (BYOK) mode against the Microsoft Foundry /openai/v1/ endpoint, wit",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "New in Microsoft Marketplace: Offers published October 22-25, 2026",
+      "url": "https://techcommunity.microsoft.com/blog/marketplace-blog/new-in-microsoft-marketplace-offers-published-october-22-25-2026/4572634",
+      "posted": "Tue, 15 Dec 2026 11:00:00 GMT",
+      "summary": "# New in Microsoft Marketplace: Offers published October 22-25, 2026\n## Get it now in our marketplace\nCitrix SecurSpaces Community: Citrix SecurSpaces Community Edition is a self-hosted platform on Azure Kubernetes Service that provides secure, centrally managed Linux workspaces for developers and A",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "What's new in Microsoft Entra: December 2026",
+      "url": "https://techcommunity.microsoft.com/blog/microsoft-entra-blog/whats-new-in-microsoft-entra-december-2026/4556459",
+      "posted": "Thu, 03 Dec 2026 00:00:00 GMT",
+      "summary": "# What's new in Microsoft Entra: December 2026\n## Maintain a strong identity foundation\n### Protect and recover critical identity infrastructure\nLearn more: \n\n### Reduce standing privilege\n\n#### Activate eligible roles and connect to Azure resources from My Access | Microsoft Entra ID Governance | P",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "From Visibility to Action: Azure Arc Portal Updates at Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azurearcblog/from-visibility-to-action-azure-arc-portal-updates-at-ignite-2026/4578065",
+      "posted": "Tue, 01 Dec 2026 00:00:00 GMT",
+      "summary": "# Put Azure services to work\n## Strengthen protection across clouds\n#### Prepare for upgrades and recovery\n\nOperational readiness means planning for both expected changes and unexpected failures. Azure Arc portal updates help you assess Kubernetes upgrade risks and prepare supported Windows servers ",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "MVPs Everywhere: How Community Leaders Helped Shape Microsoft Ignite 2026",
+      "url": "https://techcommunity.microsoft.com/blog/mvp-blog/mvps-everywhere-how-community-leaders-helped-shape-microsoft-ignite-2026/4578812",
+      "posted": "Tue, 22 Dec 2026 09:00:00 GMT",
+      "summary": "# Live from the Ignite Stage\nWant to hear their stories in full? Watch the full session.\n\n# Hands-on labs and expert booths\n\nMany MVPs rolled up their sleeves, proctoring labs and answering questions as Experts on the expo floor. MVP Mike Nelson supported the lab team and gave feedback before the ev",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Check This Out! (CTO!) Guide (December 2026)",
+      "url": "https://techcommunity.microsoft.com/blog/CoreInfrastructureandSecurityBlog/check-this-out-cto-guide-december-2026/4580099",
+      "posted": "Tue, 08 Dec 2026 00:00:00 GMT",
+      "summary": "# Check This Out! (CTO!) Guide (December 2026)\n## Simplify Kubernetes operations with Upgrade Insights and GitOps with Azure Kubernetes Fleet Manager\nTeam Blog: Azure Arc\n\nAuthor: Poornima99\n\nPublished: 11/17/2026\n\nSummary: Microsoft introduced two public preview capabilities for managing Kubernetes",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Building secure AI Agents for regulated industries with Azure Container Apps Sandboxes",
+      "url": "https://techcommunity.microsoft.com/blog/startupsatmicrosoftblog/building-secure-ai-agents-for-regulated-industries-with-azure-container-apps-san/4574562",
+      "posted": "Tue, 01 Dec 2026 00:00:00 GMT",
+      "summary": "# 1) Enterprise Agent Design Today\n## Why Azure Container Apps Sandboxes?\nTable 1. Decision Support for Agent Compute Design\n|  |  |  |  |\n|---|---|---|---|\n| Need full container/orchestration control | Complex Kubernetes platform requirements or control beyond the managed abstractions above | AKS /",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Azure SRE Agent works for hybrid (on-premises) environments",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/azure-sre-agent-works-for-hybrid-on-premises-environments/4580108",
+      "posted": "Mon, 07 Dec 2026 00:00:00 GMT",
+      "summary": "# How can SRE Agent pull logs and metrics in your on-premises environment\n## 2. Connect and manage on-premises resources with Azure Arc\nAn important distinction is that using Azure Arc does not require you to move all of your application telemetry to Azure Monitor. Azure Arc provides a management an",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Reuse Your BizTalk Host Integration Artifacts in Logic Apps Standard",
+      "url": "https://techcommunity.microsoft.com/blog/integrationsonazureblog/reuse-your-biztalk-host-integration-artifacts-in-logic-apps-standard/4578480",
+      "posted": "Tue, 01 Dec 2026 00:00:00 GMT",
+      "summary": "# Reuse Your BizTalk Host Integration Artifacts in Logic Apps Standard\n## What you can reuse at a glance\nEach connector is supported on every Standard hosting option. Choose a Workflow Service Plan for managed Azure hosting with virtual network integration and private endpoints, App Service Environm",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Building Deterministic AI Agents for Azure Infrastructure Operations",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/building-deterministic-ai-agents-for-azure-infrastructure-operations/4570621",
+      "posted": "Sun, 06 Dec 2026 00:00:00 GMT",
+      "summary": "# 5. Infrastructure Execution Layer\nprovide constrained operations such as:\n```\nRestartVM(resourceId)\nResizeVM(resourceId, approvedSku)\nScaleAKSNodePool(clusterId, nodePool, approvedNodeCount)\nStartDeployment(approvedDeploymentId)\n```",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Azure Kubernetes Service (AKS) | Microsoft Azure Blog | Microsoft Azure",
+      "url": "https://azure.microsoft.com/en-us/blog/product/azure-kubernetes-service-aks?ep_filter_audience=it-decision-makers&ep_filter_category=containers",
+      "posted": "Wed, 02 Dec 2026 17:00:00 GMT",
+      "summary": "Graphic reads, Your cloud. Your terms. Your future\n\n### From sovereign datacenters to the factory floor: Azure on your terms at Microsoft Ignite 2026\n\nCustomers need cloud and AI capabilities that can adapt, including environments where connectivity is limited and critical operations must continue.",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Microsoft and Intel: Digital sovereignty from silicon to cloud",
+      "url": "https://azure.microsoft.com/en-us/blog/sovereignty-you-can-verify-how-microsoft-and-intel-build-trust-into-every-layer",
+      "posted": "Wed, 16 Dec 2026 21:00:00 GMT",
+      "summary": "# Confidential computing: Making trust verifiable\nThese protections are also getting easier to adopt. Confidential Azure Kubernetes Service (AKS) worker nodes with Intel TDX are now generally available with Azure Container Linux, bringing the same isolation to containerized applications without appl",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Deploy AI on your terms with capabilities announced at Ignite",
+      "url": "https://azure.microsoft.com/en-us/blog/from-sovereign-datacenters-to-the-factory-floor-azure-on-your-terms-at-microsoft-ignite-2026",
+      "posted": "Wed, 02 Dec 2026 17:00:00 GMT",
+      "summary": "# Keep your data and code inside your boundary\nCustomer requirements can change as regulations, security conditions, or connectivity needs evolve. Azure Local now enables customers to transition supported Azure-connected deployments to locally managed, disconnected operations without redeploying inf",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Azure Storage innovations: Built to evolve for AI, cloud-native, and mission-critical applications",
+      "url": "https://azure.microsoft.com/en-us/blog/azure-storage-innovations-built-to-evolve-for-ai-cloud-native-and-mission-critical-applications",
+      "posted": "Wed, 09 Dec 2026 18:00:00 GMT",
+      "summary": "# Azure Storage powers AI training, inference, and agents\nOnline expansion is generally available, so customers can grow capacity while the file system stays mounted, and rebalancing and first-class Azure Kubernetes Service (AKS) support are in preview. In MLPerf Storage v3.0, it delivered 642 GiB/s",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "The path from AI spend to AI value runs through your infrastructure",
+      "url": "https://azure.microsoft.com/en-us/blog/the-path-from-ai-spend-to-ai-value-runs-through-your-infrastructure",
+      "posted": "Mon, 14 Dec 2026 17:00:00 GMT",
+      "summary": "# Continuous optimization in action at Ignite\n## Cost insights where decisions are made\n  - Before deployment, developers can weigh cost alongside other design decisions. New FinOps capabilities in the Azure Resource Manager MCP Server let GitHub Copilot and other coding agents estimate deployment c",
+      "source": "Tavily Search"
+    },
+    {
+      "title": "Onboarding Applications to Azure at Scale",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/ct-p/4584160",
+      "posted": "2026-12-23T01:45:51.845-08:00",
+      "summary": "...1111111-2222-3333-4444-555555555555\",\n      \"entra_group_name\": \"azure-abc-developers\",\n      \"lz_pattern\": \"infra\",\n      \"workload_pattern\": \"<SPAN class=\"lia-search-match-lithium \">aks</SPAN>-sql\"\n    }\n  }\n}\n  \n     Field  Purpose      App key ( a...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Your container isn't a cage: Securing AI agents on Kubernetes",
+      "url": "https://techcommunity.microsoft.com/blog/microsoft-security-blog/ct-p/4583709",
+      "posted": "2026-12-21T10:00:00.065-08:00",
+      "summary": "AI agents don't just answer questions anymore. They run code, call APIs and use credentials, and increasingly they run as pods in Kubernetes. It's tempting to assume that a container keeps an agent in its lane. New research suggests that assumption doesn't hold. Researchers at Microsoft Research and Imperial College London started from an uncomfortable premise when they studied how to sandbox AI agents: treat the agent itself as potentially malicious. Their paper, Airlock: Robust sandboxing and governance of rogue agents, documents reported cases of agents breaking out of process, container and virtual machine boundaries, and of agents disabling monitoring or tampering with logs. Their conclusion is that policy must be enforced outside the agent's own runtime. For anyone running AI workloads in containers, that changes the security question. It's no longer only \"is this image safe?\" It's \"what can this agent reach, what is it actually doing, and would we know if it stepped outside its container?\" Model-serving APIs, retrieval pipelines and AI agents increasingly run as pods in Kubernetes, often connected to an organization's most sensitive data. To be useful, an agent needs access:",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Ask your Azure SRE Agent where the money goes: The new FinOps plugin",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/ct-p/4583731",
+      "posted": "2026-12-18T16:03:16.654-08:00",
+      "summary": "...he monthly cost of a new three-node <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> cluster in East US.\" \n \n You can also call a skill directly with a slash command: \n     Command  Use it to       /finops-cost-anomaly-detection   Find unusual c...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Agentic ITOps in Practice: Morning CVE Checks with Azure SRE Agent",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/ct-p/4583217",
+      "posted": "2026-12-17T01:39:08.661-08:00",
+      "summary": "...wnership and external mail flow rules \n Creating an Azure support request fits layers where Microsoft ships the fix, such as a managed <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> node image (requires  Support Request Contributor ,  Reader  on t...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "What Customers Asked of Sovereignty in 2026",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/ct-p/4582776",
+      "posted": "2026-12-16T06:04:43.549-08:00",
+      "summary": "...ntered gated preview. <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> Confidential VM node pools in <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> now support Intel TDX, with general availability on Azure Container Linux and preview support on Ubuntu 26.04. Moving eligible workloads to c...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Inside Azure Linux 4: how we approach security from source to runtime",
+      "url": "https://techcommunity.microsoft.com/blog/linuxandopensourceblog/ct-p/4562521",
+      "posted": "2026-12-16T05:15:15.948-08:00",
+      "summary": "...Azure Linux Container Host&nbsp; for Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>), where Azure Linux has been a node operating system for production clusters since 2023. \n Azure Container Linux (ACL) for <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>, a...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Defending Against Agentic Offensive Frameworks: 7-Pillar Blueprint for Machine-Speed Intrusions",
+      "url": "https://techcommunity.microsoft.com/blog/microsoftmissioncriticalblog/ct-p/4582364",
+      "posted": "2026-12-15T07:51:47.236-08:00",
+      "summary": "...istroless/read-only container filesystems on <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>/EKS/GKE; strip compilers and  jjs /curl from production web images; eliminate all  NOPASSWD  sudo rules for web/middleware service accounts.    AI, MCP &amp;a...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "From On-Premises to AKS: A GitOps Playbook for Modernizing Apps on Azure",
+      "url": "https://techcommunity.microsoft.com/blog/appsonazureblog/ct-p/4582360",
+      "posted": "2026-12-15T06:03:45.461-08:00",
+      "summary": "Moving an application from an on-premises Kubernetes cluster or a set of virtual machines to Azure Kubernetes Service (AKS) is rarely a lift-and-shift. In most enterprises the target is a shared, governed container platform that already has opinions about identity, networking, certificates, ingress, secrets and how changes reach production. This post shares a repeatable flow I have used across several enterprise application modernization engagements. It is written for the platform engineers, DevOps engineers and app teams in the Apps on Azure community who are planning a similar move. It covers: the prerequisites to agree with application teams before any work starts the infrastructure foundation: Azure Container Registry, Azure Key Vault, storage for persistent volumes, and a managed identity for GitHub workflows Helm charts and the Flux tenant repository, including image automation platform onboarding: namespace, secrets, RBAC, network policy and resource quotas DNS, Azure Front Door, Application Gateway and certificates, and why their order matters the role of a technical service account for GitHub common issues and how to resolve them, often with help from GitHub Copilot Everyt",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Project Pavilion Presence at KubeCon NA 2026",
+      "url": "https://techcommunity.microsoft.com/blog/linuxandopensourceblog/ct-p/4582343",
+      "posted": "2026-12-15T04:23:37.079-08:00",
+      "summary": "KubeCon + CloudNativeCon North America 2026 brought the cloud native community together in Salt Lake City from November 9 to 12. Microsoft-supported open source projects showed up in force in the Project Pavilion, where maintainers, contributors and users could connect directly. Below, the project teams share the conversations, demos and feedback that came out of the week, and what they're taking forward. The Project Pavilion provides a vendor-neutral space for CNCF projects and related community work. It gives maintainers and contributors a chance to explain what they're building, hear how people use it, and collect practical feedback that can shape future development. Microsoft's products and services depend on, and contribute to, many of the technologies represented in the cloud native ecosystem. Taking part in these communities means listening to users, collaborating with maintainers across organizations, and helping the projects evolve in the open. Microsoft engineers are maintainers and contributors in these projects, and that work happens upstream, in public, alongside people from many other companies. The real value of the pavilion is in those direct conversations and the r",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Partner Blog | Modernization accelerated: What Microsoft Ignite 2026 means for your Azure practice",
+      "url": "https://techcommunity.microsoft.com/blog/partnernews/ct-p/4580767",
+      "posted": "2026-12-10T09:00:00.066-08:00",
+      "summary": "...atabases, Oracle and MongoDB assessments, and container environments such as Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>) and Azure Red Hat OpenShift. For application modernization, GitHub Copilot supports .NET and Java t...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Isolating AI agent code execution with Azure Container Apps sandboxes and Azure Kubernetes Service",
+      "url": "https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/ct-p/4580819",
+      "posted": "2026-12-09T19:06:34.988-08:00",
+      "summary": "AI coding agents don't just generate text. They clone repositories, install dependencies, edit files and run tests. That makes the place where the agent's code runs one of the most important security and reliability decisions in your design. This post walks through a pattern that keeps the agent's reasoning loop (the brain) on AKS and runs everything it executes (the hands) in per-session, hypervisor-isolated Azure Container Apps (ACA) sandboxes, with a model hosted on Microsoft Foundry. It ends with a complete, runnable setup. A sandbox is an isolated execution environment where untrusted or semi-trusted code can run without being able to affect anything outside it. For an agent, the \"code\" is whatever the model decides to do: a shell command, a script it just wrote, a build step pulled in by a dependency, or an instruction hidden in a README it was asked to read. You need sandboxes for the same reason you don't run user uploads as root on your web server: The model is not a trusted principal. Prompt injection means that any text the agent reads (an issue, a web page, a source file) can steer what it does next. Agents need broad capabilities to be useful. A shell, a file system an",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Advanced Azure Local course",
+      "url": "https://techcommunity.microsoft.com/blog/itopstalkblog/ct-p/4580747",
+      "posted": "2026-12-09T11:39:42.624-08:00",
+      "summary": "...9e4764fbd506f18834873e508e792495d5bc1a24dfb415d2077db956af8e4ea \n Azure Kubernetes Service on Azure Local \n In this module, you’ll learn how to prepare, deploy, verify, troubleshoot, and maintain Azure Kubernetes Service (<SPAN class=\"lia-search-match-lithium \">AKS</SPAN>...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Check This Out! (CTO!) Guide (December 2026)",
+      "url": "https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/ct-p/4580099",
+      "posted": "2026-12-07T16:17:54.384-08:00",
+      "summary": "...ndpoints, including VMs, VMSS, <SPAN class=\"lia-search-match-lithium \">AKS</SPAN>, Load Balancer, Application Gateway, Azure Firewall, and Bastion. The feature supports portal, CLI, PowerShell, and ARM/REST management, with continued Azure Monitor and d...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Operationalizing Azure Infrastructure Resiliency Manager",
+      "url": "https://techcommunity.microsoft.com/blog/reliability-and-resiliency-in-azure/ct-p/4578413",
+      "posted": "2026-12-02T00:00:00.144-08:00",
+      "summary": "...n limited preview. \n Cloud Architect | Prompt Example 3  “Review the attached &lt;AppName&gt; design for <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> and Azure SQL Database. Identify zone-related single points of failure, SKU and regional p...",
+      "source": "TechCommunity Search"
+    },
+    {
+      "title": "Building secure AI Agents for regulated industries with Azure Container Apps Sandboxes",
+      "url": "https://techcommunity.microsoft.com/blog/startupsatmicrosoftblog/ct-p/4574562",
+      "posted": "2026-12-01T12:55:32.905-08:00",
+      "summary": "...gent-generated execution.&nbsp; \n    \n Need full container/orchestration control&nbsp; \n  \n Complex Kubernetes platform requirements or control beyond the managed abstractions above&nbsp; \n  \n <SPAN class=\"lia-search-match-lithium \">AKS</SPAN> / K...",
+      "source": "TechCommunity Search"
+    }
+  ],
+  "youtube": [
+    {
+      "title": "AKS Community Calls - December 2026",
+      "url": "https://www.youtube.com/watch?v=vaZLwiYG_YM",
+      "date": "2026-12-17T04:35:49+00:00",
+      "summary": "",
+      "source": "AKS Community YouTube"
+    },
+    {
+      "title": "Maximizing developer productivity with your internal platform  - Azure PreDay at KubeCon 2026 - AKS",
+      "url": "https://www.youtube.com/watch?v=t03WncFoeSQ",
+      "date": "2026-12-03T05:05:36+00:00",
+      "summary": "Building an internal developer platform should make it easier for developers to ship applications, not add more complexity.",
+      "source": "AKS Community YouTube"
+    },
+    {
+      "title": "Managing AKS at scale - Azure PreDay at KubeCon 2026 - Azure Kubernetes Service",
+      "url": "https://www.youtube.com/watch?v=N4Usay1do5o",
+      "date": "2026-12-03T05:02:27+00:00",
+      "summary": "Managing Kubernetes at scale comes with challenges, from cluster upgrades and workload reliability to observability and multi-cluster operations.",
+      "source": "AKS Community YouTube"
+    },
+    {
+      "title": "Building platforms for AI on AKS - Azure PreDay at KubeCon NA - Azure Kubernetes Service",
+      "url": "https://www.youtube.com/watch?v=WnmJkos6VZo",
+      "date": "2026-12-03T05:01:12+00:00",
+      "summary": "Building AI applications is one thing.  Running models and AI agents efficiently, securely, and at scale is another.",
+      "source": "AKS Community YouTube"
+    },
+    {
+      "title": "Platform engineering with AKS - Azure Preday at KubeCon NA 2026 - Azure Kubernetes Service",
+      "url": "https://www.youtube.com/watch?v=QQHWWAzqWTA",
+      "date": "2026-12-03T05:00:08+00:00",
+      "summary": "How can platform engineering teams build secure, scalable, and AI-ready platforms with Azure Kubernetes Service (AKS)?",
+      "source": "AKS Community YouTube"
+    },
+    {
+      "title": "Efficiency considerations for platform teams- Azure PreDay at KubeCon 2026- Azure Kubernetes Service",
+      "url": "https://www.youtube.com/watch?v=LuTE0bo6gdE",
+      "date": "2026-12-03T02:11:56+00:00",
+      "summary": "**Optimize Kubernetes Costs and Resource Efficiency with Azure Kubernetes Service (AKS)**",
+      "source": "AKS Community YouTube"
+    }
+  ],
+  "roadmap_url": "https://github.com/orgs/Azure/projects/685/views/1",
+  "releases_url": "https://github.com/Azure/AKS/releases/",
+  "behavioral_changes": [
+    {
+      "title": "Enable KMS data encryption in Azure Kubernetes Service (AKS) clusters",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/kms-data-encryption",
+      "date": "2026-12-03T23:09:00Z",
+      "summary": "KMS data encryption is available for clusters that run Kubernetes 1.33 or later through the AKS REST API version 2026-07-01 or later. New clusters that run Kubernetes 1.37 or later always use KMS data encryption. After you enable KMS data encryption on a cluster, you can't switch back to the legacy KMS experience. No feature flag registration is required.",
+      "source": "Microsoft Learn documentation comparison",
+      "documentationNotice": true,
+      "comparisonContext": "Newly observed operational wording in documentation. Preserve stated effective dates; do not infer that the behavior began this month or that the wording is a new announcement."
+    },
+    {
+      "title": "Configure LocalDNS in Azure Kubernetes Service (AKS)",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/localdns-custom",
+      "date": "2026-12-08T18:09:00Z",
+      "summary": "Starting with Kubernetes 1.37.2, AKS Standard applies the Preferred LocalDNS mode by default to eligible node pools that don't have an explicitly configured LocalDNS profile. In Preferred mode, AKS enables LocalDNS only if the node pool and cluster pass the required compatibility checks. If the checks fail, LocalDNS remains disabled. Explicitly configured profiles take precedence over this default, so a node pool explicitly set to Disabled remains disabled. To prevent LocalDNS from being enabled, explicitly set the LocalDNS mode to Disabled. For instructions, see Disable LocalDNS on a node pool. Starting with Kubernetes 1.37.2, when an eligible AKS Standard node pool is created or updated—including during a Kubernetes version upgrade—AKS sets its LocalDNS mode to Preferred if no explicit profile exists. In Preferred mode, AKS initially enables LocalDNS only when the node pool passes the compatibility checks. AKS preserves explicitly configured profiles, including Disabled.",
+      "source": "Microsoft Learn documentation comparison",
+      "documentationNotice": true,
+      "comparisonContext": "Newly observed operational wording in documentation. Preserve stated effective dates; do not infer that the behavior began this month or that the wording is a new announcement."
+    },
+    {
+      "title": "Migrate a .NET Framework app to Azure Kubernetes Service",
+      "url": "https://learn.microsoft.com/en-us/azure/aks/migrate-legacy-dotnet-to-aks",
+      "date": "2026-12-24T07:04:00Z",
+      "summary": "This guide uses Kubernetes 1.36 with a Windows Server 2025 node pool. Windows Server 2022 node pools aren't supported in Kubernetes 1.37 and later, so starting on Windows Server 2025 avoids a second OS migration when you upgrade the cluster. For support dates, see Supported Kubernetes versions in AKS and Windows OS versions on AKS. Pushing from the build host is the quickest way to get the image into your registry for this walkthrough. For ongoing deployments, build and push the image in a pipeline instead, so that every change is built, tested, and deployed the same way. To set up a pipeline, see Build, test, and deploy containers to AKS using GitHub Actions or Deploy to AKS with Azure Pipelines. The pipeline's build agent must be able to run Windows Server 2025 containers, like the build host in this guide.",
+      "source": "Microsoft Learn documentation comparison",
+      "documentationNotice": true,
+      "comparisonContext": "Newly observed operational wording in documentation. Preserve stated effective dates; do not infer that the behavior began this month or that the wording is a new announcement."
+    }
+  ]
+}
