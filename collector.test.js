@@ -172,9 +172,12 @@ test("documentation publication uses ms.date and current summaries, never old co
   current.editorialDate = "2026-11-06";
   assert.equal(documentationPublication([current], edition).eligible.length, 0);
   current.editorialDate = "2026-11-05";
-  await assert.rejects(reviewDocumentationContent([{ ...current, contentReview: undefined }], [page], edition, {
+  const uncertain = { ...current, contentReview: undefined };
+  await reviewDocumentationContent([uncertain], [page], edition, {
     callCopilot: async () => JSON.stringify([{ ...review, quotes: ["An invented quotation that does not appear in the documentation."] }]),
-  }), /Invalid current documentation review/);
+  });
+  assert.equal(uncertain.contentReview.category, "uncertain");
+  assert.deepEqual(uncertain.contentReview.quotes, []);
   await assert.rejects(reviewDocumentationContent([{ ...current, contentHash: "a".repeat(64) }], [page], edition), /inconsistent current documentation evidence/);
 });
 
@@ -197,7 +200,32 @@ test("documentation review recovers a valid JSON array followed by trailing mode
   assert.equal(item.contentReview.category, "technical");
 });
 
-test("invalid documentation review quotes are retried and never accepted", async () => {
+test("repeated invalid documentation review falls back safely to uncertain", async () => {
+  const url = "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-custom-vnet";
+  const page = documentationPage(url, `<html><head><meta name="updated_at" content="2026-12-14">
+    <meta name="ms.date" content="2026-12-03">
+    <meta name="description" content="Current metadata description."></head>
+    <body><main><div class="content"><h1>NAP custom VNet</h1>
+    <p>The article documents custom virtual network setup for node auto-provisioning.</p></div></main></body></html>`);
+  const item = documentationUpdate(page);
+  let calls = 0;
+  await reviewDocumentationContent([item], [page], { year: 2026, month: 12 }, {
+    callCopilot: async () => {
+      calls++;
+      return JSON.stringify([{
+        id: 0,
+        category: "technical",
+        summary: "The article documents custom virtual network setup.",
+        quotes: ["A fabricated quote that is not present in the article."],
+      }]);
+    },
+  });
+  assert.equal(calls, 3);
+  assert.equal(item.contentReview.category, "uncertain");
+  assert.deepEqual(item.contentReview.quotes, []);
+});
+
+test("invalid documentation review quotes are retried and then converted to uncertain", async () => {
   const url = "https://learn.microsoft.com/en-us/azure/aks/node-auto-provisioning-custom-vnet";
   const page = documentationPage(url, `<html><head><meta name="updated_at" content="2026-12-14">
     <meta name="ms.date" content="2026-12-03">
@@ -221,7 +249,7 @@ test("invalid documentation review quotes are retried and never accepted", async
   assert.equal(item.contentReview.category, "technical");
 
   calls = 0;
-  await assert.rejects(reviewDocumentationContent([{ ...item, contentReview: undefined }], [page], { year: 2026, month: 12 }, {
+  await reviewDocumentationContent([{ ...item, contentReview: undefined }], [page], { year: 2026, month: 12 }, {
     callCopilot: async () => {
       calls++;
       return JSON.stringify([{ id: 0, category: "technical",
@@ -229,7 +257,7 @@ test("invalid documentation review quotes are retried and never accepted", async
         quotes: ["A fabricated quote that is not present in the article."],
       }]);
     },
-  }), /Invalid current documentation review/);
+  });
   assert.equal(calls, 3);
 });
 
