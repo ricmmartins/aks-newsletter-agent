@@ -4,8 +4,9 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { NewsletterPolisher } = require("./polisher");
-const { verifyAndSaveReport, saveVerifiedPolish } = require("./run");
+const { verifyAndSaveReport, saveVerifiedPolish, prepareDocumentationSummaries } = require("./run");
 const { assertVerified, FactualReviewBlockedError, verifyNewsletter } = require("./fact-check");
+const { documentationPage } = require("./learn-docs");
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "newsletter-runner-"));
@@ -20,6 +21,32 @@ function fixture(t) {
   fs.writeFileSync(polisher.collectedPath, JSON.stringify({ metadata: { year: 2026, month: 10 }, azure_updates: [] }));
   return { root, polisher, content, reportPath: path.join(root, "collected", "2026-10.verification.json") };
 }
+
+test("generate-without-polish still reviews and retains all target-month documentation summaries", async () => {
+  const pages = Array.from({ length: 23 }, (_, index) => documentationPage(
+    `https://learn.microsoft.com/en-us/azure/aks/page-${index}`,
+    `<html><head><meta name="updated_at" content="2026-12-20">
+      <meta name="ms.date" content="2026-12-07">
+      <meta name="description" content="Metadata description ${index}."></head>
+      <body><main><div class="content"><h1>AKS page ${index}</h1>
+      <p>Use AKS configuration guidance ${index} to operate supported node pools and workloads safely.</p></div></main></body></html>`
+  ));
+  const data = { metadata: { year: 2026, month: 12 }, aks_docs_commits: [], azure_updates: [] };
+  await prepareDocumentationSummaries(data, pages, { year: 2026, month: 12 }, {
+    callCopilot: async messages => {
+      const input = JSON.parse(messages[1].content);
+      return JSON.stringify(input.map(item => ({
+        id: item.id,
+        category: "technical",
+        summary: `AKS guidance ${item.id} describes supported node-pool configuration and operational constraints.`,
+        quotes: ["Use AKS configuration guidance"],
+      })));
+    },
+  });
+  assert.equal(data.aks_docs_commits.length, 23);
+  assert.equal(data.aks_docs_commits.filter(item => item.contentReview?.category === "technical").length, 23);
+  assert.equal(data.metadata.documentationListingMode, "editorial-date-content");
+});
 
 test("a failed recheck revokes previous approval and preserves the existing edition", async t => {
   const { root, polisher, content, reportPath } = fixture(t);

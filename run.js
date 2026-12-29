@@ -56,6 +56,16 @@ function summarizeReviewFailures(failures) {
   }));
 }
 
+async function prepareDocumentationSummaries(data, pages, edition, options = {}) {
+  const prefix = `${edition.year}-${String(edition.month).padStart(2, "0")}-`;
+  data.aks_docs_commits = pages
+    .filter(page => editorialDate(page.editorialDate)?.startsWith(prefix))
+    .map(page => ({ ...(data.aks_docs_commits || []).find(item => item.url === page.url), ...documentationUpdate(page) }));
+  await reviewDocumentationContent(data.aks_docs_commits || [], pages, edition, options);
+  data.metadata.documentationListingMode = "editorial-date-content";
+  return data;
+}
+
 async function saveVerifiedPolish(polisher, content, verify = verifyNewsletter) {
   const candidatePath = path.join(path.dirname(polisher.collectedPath), `${polisher.year}-${polisher.monthPad}.candidate.md`);
   const reportPath = path.join(path.dirname(polisher.collectedPath), `${polisher.year}-${polisher.monthPad}.verification.json`);
@@ -187,17 +197,10 @@ async function main() {
     if (!Array.isArray(pages) || ((data.aks_docs_commits || []).length && !pages.length)) {
       throw new Error("A full documentation snapshot is required to generate current documentation summaries.");
     }
-    const previous = new Map((data.aks_docs_commits || []).map(item => [item.url, item]));
-    const prefix = `${year}-${String(month).padStart(2, "0")}-`;
-    data.aks_docs_commits = pages.filter(page => editorialDate(page.editorialDate)?.startsWith(prefix))
-      .map(page => ({ ...previous.get(page.url), ...documentationUpdate(page) }));
-    if (!noPolish) {
-      await reviewDocumentationContent(data.aks_docs_commits || [], pages, { year, month }, {
-        model: process.env.COPILOT_MODEL || "",
-        onBatch: () => fs.writeFileSync(collectedPath, JSON.stringify(data, null, 2), "utf8"),
-      });
-    }
-    data.metadata.documentationListingMode = "editorial-date-content";
+    await prepareDocumentationSummaries(data, pages, { year, month }, {
+      model: process.env.COPILOT_MODEL || "",
+      onBatch: () => fs.writeFileSync(collectedPath, JSON.stringify(data, null, 2), "utf8"),
+    });
     fs.writeFileSync(collectedPath, JSON.stringify(data, null, 2), "utf8");
     const generator = new NewsletterGenerator(year, month);
     const content = generator.generate();
@@ -232,4 +235,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { verifyAndSaveReport, saveVerifiedPolish };
+module.exports = { verifyAndSaveReport, saveVerifiedPolish, prepareDocumentationSummaries };
